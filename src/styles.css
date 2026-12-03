@@ -542,3 +542,39 @@ table.data.acc-table .acc-date, table.data.acc-table .acc-email { white-space: n
 .small { font-size: 0.86rem; }
 .exam-type .tier-list { flex-direction: row; flex-wrap: wrap; gap: 0.4rem; }
 .exam-type .tier-list .prob-chip { width: auto; flex: 1 1 15rem; }
+
+/* ---------- 반 학습 현황: 전체 과정·검색·정렬(선생님 요청 2026-12-03) ---------- */
+.t-tabs { gap: 0.4rem; }
+.t-tab-n { font-size: 0.78em; opacity: 0.75; }
+.t-tools { gap: 0.5rem 0.75rem; align-items: center; flex-wrap: wrap; margin: 0 0 0.5rem; }
+.t-tools input[type='search'] { flex: 1 1 16rem; min-width: 0; max-width: 26rem; min-height: 36px; padding: 0.35rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+.t-tools select { min-height: 32px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; padding: 0.15rem 0.3rem; }
+.t-only { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 32px; }
+.t-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.5rem; margin: 0.25rem 0 0.75rem; }
+.t-kpi { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0.45rem 0.7rem; display: flex; flex-direction: column; }
+.t-kpi b { font-size: 1.25rem; }
+.t-kpi span { font-size: 0.8rem; color: var(--soft); }
+.thsort { all: unset; cursor: pointer; display: inline-block; width: 100%; min-height: 28px; line-height: 28px; text-align: inherit; }
+.thsort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.t-table th .thsort { font-weight: 700; white-space: nowrap; }
+.t-table td.t-link .thsort { text-decoration: underline dotted; text-underline-offset: 3px; }
+.t-table td.t-sid { font-variant-numeric: tabular-nums; }
+.t-table td .small { font-size: 0.75rem; }
+.t-reset { color: var(--bad); font-size: 0.8em; }
+.t-wrap { max-height: 75vh; overflow: auto; }
+/* 학번·학생 칸은 가로로 밀어도 남게 */
+.t-wrap .t-table th:nth-child(1), .t-wrap .t-table td:nth-child(1) { position: sticky; left: 0; z-index: 1; width: 6.6rem; min-width: 6.6rem; max-width: 6.6rem; box-sizing: border-box; background: var(--surface); }
+.t-wrap .t-table td.t-sid .small { white-space: normal; line-height: 1.25; }
+.t-wrap .t-table th:nth-child(2), .t-wrap .t-table td:nth-child(2) { position: sticky; left: 6.6rem; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--line); }
+@media (max-width: 640px) {
+  /* 휴대폰: 학생 칸은 고정하지 않아 표가 화면을 다 가리지 않게(학번만 고정) */
+  .t-wrap .t-table th:nth-child(2), .t-wrap .t-table td:nth-child(2) { position: static; box-shadow: none; }
+}
+.t-wrap .t-table thead th { z-index: 2; background: var(--surface-2); }
+.t-wrap .t-table thead th:nth-child(1), .t-wrap .t-table thead th:nth-child(2) { z-index: 3; }
+@media (max-width: 640px) {
+  .t-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; }
+  .t-kpi { padding: 0.3rem 0.45rem; }
+  .t-kpi b { font-size: 1.05rem; }
+  .t-kpi span { font-size: 0.72rem; }
+}
