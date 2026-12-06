@@ -1625,6 +1625,25 @@ task(13, 'c', '평균·서식 매크로와 단추', '‘기타작업’ 시트�
      build=macro_sheet_c, sheet='기타작업', noref=True, macro=True)
 
 
+def s_t02e(wb):
+    from openpyxl.formatting.rule import DataBarRule, Rule
+    from openpyxl.styles.differential import DifferentialStyle
+    ws = wb.active
+    ws.conditional_formatting.add('E4:E15', DataBarRule(start_type='min', end_type='max', color='FF638EC6'))
+    ws.conditional_formatting.add('D4:D15', Rule(type='top10', rank=3, dxf=DifferentialStyle(font=Font(bold=True, color='FF' + RED))))
+
+
+task(2, 'e', '데이터 막대와 상위 규칙', '‘기본작업’ 시트의 성적 표에 다음 지시사항에 따라 조건부 서식을 지정하십시오.',
+     ['E4:E15(기말) 영역에 ‘데이터 막대’의 ‘그라데이션 채우기 - 파랑 데이터 막대’를 적용하시오.',
+      'D4:D15(중간) 영역에서 상위 3개 항목의 셀에 글꼴 스타일 ‘굵게’, 글꼴 색 ‘표준 색 - 빨강’을 적용하시오.'],
+     [C('cf', 'E4:E15 데이터 막대', 8, range='E4:E15', type='dataBar'),
+      C('cf', 'D4:D15 상위 3개 규칙', 7, range='D4:D15', type='top10', rank=3),
+      C('cf', '상위 3개 굵게·빨강', 5, range='D4:D15', type='top10', rank=3, font={'bold': True, 'color': RED})],
+     'E4:E15 선택 → 홈 → 조건부 서식 → 데이터 막대 → 그라데이션 채우기 → 파랑 데이터 막대\nD4:D15 선택 → 조건부 서식 → 상위/하위 규칙 → 상위 10개 항목 → 개수 3 → 적용할 서식: 사용자 지정 서식 → 굵게, 빨강',
+     '데이터 막대는 값의 크기를 셀 안의 막대 길이로 보여 줘요. 상위/하위 규칙은 개수(또는 %)를 정해 큰 값·작은 값에만 서식을 줘요.',
+     build=score_sheet, solve=s_t02e, sheet='기본작업', lv=1)
+
+
 # ───────────────────────────── 단원 19: 페이지 설정과 시트 보호(3차) ─────────────────────────────
 unit(19, 'B1', '페이지 설정과 시트 보호', '용지 방향·가운데 맞춤·인쇄 제목·머리글/바닥글로 인쇄 모양을 정하고, 시트를 보호하는 기본작업이에요.',
      ['용지 방향·페이지 가운데 맞춤', '인쇄 영역·반복할 행', '머리글·바닥글 코드', '셀 잠금 해제·수식 숨김·시트 보호(1급)'],

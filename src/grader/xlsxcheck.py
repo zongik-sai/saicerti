@@ -286,6 +286,9 @@ def c_cf(ctx, c):
         if 'type' in c and rule.type != c['type']:
             msgs.append('규칙 종류가 달라요')
             continue
+        if 'rank' in c and (int(rule.rank or 0) != int(c['rank']) or bool(rule.percent) or bool(rule.bottom) != bool(c.get('bottom'))):
+            msgs.append('상위/하위 규칙의 개수가 달라요')
+            continue
         if 'formula' in c:
             fs = [norm_formula(f) for f in (rule.formula or [])]
             want = [norm_formula(f) for f in (c['formula'] if isinstance(c['formula'], list) else [c['formula']])]

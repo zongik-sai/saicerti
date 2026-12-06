@@ -143,7 +143,7 @@ export const COURSES: CourseMeta[] = [
     blurb: '엑셀 작업은 파일을 올려 이 브라우저 안에서 채점하고, 액세스 작업은 쿼리(SQL)와 설정값으로 연습해요. 2급과 같은 단원은 1급 깊이의 문제를 더했어요.',
     path: '/comp1x',
     examMinutes: 90,
-    total: 63,
+    total: 64,
     style: 'exam',
     areas: KP_AREAS,
     level: 1,
