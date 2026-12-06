@@ -431,6 +431,137 @@
         ]
       },
       "level": 1
+    },
+    {
+      "id": "kp-t06-d",
+      "version": 1,
+      "title": "분기·날짜 글자·월말",
+      "statement": "‘계산작업’ 시트의 회원 명단에서 다음 값을 함수로 구하십시오.",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "tests": [],
+      "solution": "F4: `=\"Q\"&ROUNDUP(MONTH(C4)/3,0)`\nG4: `=TEXT(D4,\"yyyy.mm.dd\")`\nH4: `=EOMONTH(C4,0)` → 모두 11행까지",
+      "steps": [
+        {
+          "id": "s1",
+          "kind": "mcq",
+          "q": "WEEKDAY(날짜, 2)는 월요일을 몇으로 돌려줄까요?",
+          "options": [
+            "1",
+            "2",
+            "0",
+            "7"
+          ],
+          "answer": 0,
+          "explain": "반환 유형 2는 월요일=1 … 일요일=7이라 CHOOSE의 1~7번째 값(월~일)과 바로 짝지을 수 있어요."
+        },
+        {
+          "id": "s2",
+          "kind": "mcq",
+          "q": "MID(\"G-2301-M\", 3, 2)의 결과는 무엇일까요?",
+          "options": [
+            "23",
+            "-2",
+            "2301",
+            "G-"
+          ],
+          "answer": 0,
+          "explain": "MID(글자, 시작 위치, 개수): 3번째 글자 2부터 2글자 → 23이에요."
+        }
+      ],
+      "explain": "월을 3으로 나눠 올리면 분기(1~4)가 돼요. TEXT는 숫자·날짜를 원하는 모양의 글자로 바꾸고, EOMONTH(날짜, 0)은 그달의 마지막 날을 구해요.",
+      "kind": "xlsx",
+      "xlsx": {
+        "file": "kp-t06-d.xlsx",
+        "tasks": [
+          "가입 분기[F4:F11]: 가입일의 월로 분기를 구해 \"Q1\"처럼 표시하시오(1~3월 Q1). (ROUNDUP, MONTH 함수, & 연산자)",
+          "생일 표기[G4:G11]: 생년월일을 \"1998.05.12\" 모양의 글자로 표시하시오. (TEXT 함수)",
+          "첫 월말[H4:H11]: 가입한 달의 마지막 날짜를 구하시오(표시 형식은 이미 날짜로 지정되어 있음). (EOMONTH 함수)"
+        ],
+        "checks": [
+          {
+            "t": "value",
+            "label": "가입 분기",
+            "points": 5,
+            "range": "F4:F11",
+            "expected": [
+              "Q1",
+              "Q1",
+              "Q1",
+              "Q1",
+              "Q1",
+              "Q1",
+              "Q2",
+              "Q2"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "ROUNDUP·MONTH 사용",
+            "points": 2,
+            "range": "F4:F11",
+            "funcs": [
+              "ROUNDUP",
+              "MONTH"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "생일 표기",
+            "points": 5,
+            "range": "G4:G11",
+            "expected": [
+              "1998.05.12",
+              "2001.11.03",
+              "1995.02.28",
+              "1989.07.19",
+              "2003.09.30",
+              "1999.12.25",
+              "1992.04.06",
+              "2000.01.15"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "TEXT 사용",
+            "points": 2,
+            "range": "G4:G11",
+            "funcs": [
+              "TEXT"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "첫 월말",
+            "points": 4,
+            "range": "H4:H11",
+            "expected": [
+              46418.0,
+              46418.0,
+              46446.0,
+              46446.0,
+              46477.0,
+              46477.0,
+              46507.0,
+              46507.0
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "EOMONTH 사용",
+            "points": 2,
+            "range": "H4:H11",
+            "funcs": [
+              "EOMONTH"
+            ]
+          }
+        ]
+      },
+      "level": 1
     }
   ]
 }

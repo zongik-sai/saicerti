@@ -1467,6 +1467,143 @@ task(12, 'd', '원형 차트와 백분율 레이블', '‘기타작업’ 시트
      build=chart_sheet, solve=s_t12d, sheet='기타작업')
 
 
+# ───────────────────────────── 1급 계산작업 더하기(2차) ─────────────────────────────
+def emp_sheet_e(ws):
+    title(ws, '사원 실적 현황', 'A1')
+    table(ws, 3, EMP_HEAD + ['등급', '부서코드'], [r + [None, None] for r in EMP])
+    ws['A17'] = '두 반기 모두 80 이상'
+    widths(ws, {'A': 20})
+
+
+def s_t04e(wb):
+    ws = wb.active
+    for r in range(4, 16):
+        ws[f'F{r}'] = f'=_xlfn.IFS(AVERAGE(D{r}:E{r})>=90,"A",AVERAGE(D{r}:E{r})>=80,"B",TRUE,"C")'
+        ws[f'G{r}'] = f'=_xlfn.SWITCH(C{r},"영업","S","기획","P","총무","G")'
+    ws['D17'] = '=SUMPRODUCT((D4:D15>=80)*(E4:E15>=80))&"명"'
+
+
+task(4, 'e', 'IFS·SWITCH·SUMPRODUCT', '‘계산작업’ 시트의 사원 실적 표에서 다음 값을 함수로 구하십시오.',
+     ['등급[F4:F15]: 상·하반기 평균이 90 이상이면 "A", 80 이상이면 "B", 그 밖은 "C"로 표시하시오. (IFS, AVERAGE 함수)',
+      '부서코드[G4:G15]: 부서가 영업이면 "S", 기획이면 "P", 총무면 "G"로 표시하시오. (SWITCH 함수)',
+      '상반기와 하반기가 모두 80 이상인 사원 수를 [D17] 셀에 "3명"처럼 구하시오. (SUMPRODUCT 함수, & 연산자)'],
+     [C('value', '등급', 5, range='F4:F15', expected='auto'), C('formula', 'IFS·AVERAGE 사용', 2, range='F4:F15', funcs=['IFS', 'AVERAGE']),
+      C('value', '부서코드', 5, range='G4:G15', expected='auto'), C('formula', 'SWITCH 사용', 2, range='G4:G15', funcs=['SWITCH']),
+      C('value', '두 반기 모두 80 이상', 4, range='D17', expected='auto'), C('formula', 'SUMPRODUCT 사용', 2, range='D17', funcs=['SUMPRODUCT'])],
+     'F4: `=IFS(AVERAGE(D4:E4)>=90,"A",AVERAGE(D4:E4)>=80,"B",TRUE,"C")`\nG4: `=SWITCH(C4,"영업","S","기획","P","총무","G")`\nD17: `=SUMPRODUCT((D4:D15>=80)*(E4:E15>=80))&"명"`',
+     'IFS는 (조건, 값) 짝을 앞에서부터 따지고, 마지막의 TRUE는 ‘그 밖의 경우’예요. SUMPRODUCT 안의 (조건)*(조건)은 둘 다 참일 때만 1이 되어 개수가 돼요.',
+     build=emp_sheet_e, solve=s_t04e, sheet='계산작업', lv=1)
+
+
+def exam_sheet_d(ws):
+    title(ws, '자격 시험 결과', 'A1')
+    table(ws, 3, EXAM_HEAD + ['지역 순위'], [r + [None] for r in EXAM])
+    ws['A18'], ws['A19'] = '서울 최고 총점', '필기 표준편차'
+    widths(ws, {'A': 16})
+
+
+def s_t05d(wb):
+    ws = wb.active
+    for r in range(4, 16):
+        ws[f'G{r}'] = f'=COUNTIFS($C$4:$C$15,C{r},$F$4:$F$15,">"&F{r})+1'
+    ws['D18'] = '=_xlfn.MAXIFS(F4:F15,C4:C15,"서울")'
+    ws['D19'] = '=ROUND(_xlfn.STDEV.S(D4:D15),2)'
+
+
+task(5, 'd', '지역 안 순위·조건 최댓값·표준편차', '‘계산작업’ 시트의 자격 시험 결과 표에서 다음 값을 함수로 구하십시오.',
+     ['지역 순위[G4:G15]: 같은 지역 안에서 총점 순위를 구하시오(총점이 자기보다 큰 사람 수 + 1). (COUNTIFS 함수, & 연산자)',
+      '서울 응시자의 최고 총점을 [D18] 셀에 구하시오. (MAXIFS 함수)',
+      '필기 점수의 표본 표준편차를 [D19] 셀에 소수 둘째 자리까지 반올림해 구하시오. (ROUND, STDEV.S 함수)'],
+     [C('value', '지역 순위', 6, range='G4:G15', expected='auto'), C('formula', 'COUNTIFS 사용', 3, range='G4:G15', funcs=['COUNTIFS']),
+      C('value', '서울 최고 총점', 3, range='D18', expected='auto'), C('formula', 'MAXIFS 사용', 2, range='D18', funcs=['MAXIFS']),
+      C('value', '필기 표준편차', 4, range='D19', expected='auto', tol=0.005), C('formula', 'ROUND·STDEV.S 사용', 2, range='D19', funcs=['ROUND', 'STDEV.S'])],
+     'G4: `=COUNTIFS($C$4:$C$15,C4,$F$4:$F$15,">"&F4)+1` → G15까지\nD18: `=MAXIFS(F4:F15,C4:C15,"서울")`\nD19: `=ROUND(STDEV.S(D4:D15),2)`',
+     '조건에 셀 값을 쓸 때는 ">"&F4처럼 비교 연산자와 셀을 & 로 이어요. 같은 지역(C4)이면서 총점이 더 큰 사람 수에 1을 더하면 지역 안 순위가 돼요.',
+     build=exam_sheet_d, solve=s_t05d, sheet='계산작업', lv=1)
+
+
+def mem_sheet_d(ws):
+    mem_sheet(ws, ['가입 분기', '생일 표기', '첫 월말'])
+
+
+def s_t06d(wb):
+    ws = wb.active
+    for r in range(4, 12):
+        ws[f'F{r}'] = f'="Q"&ROUNDUP(MONTH(C{r})/3,0)'
+        ws[f'G{r}'] = f'=TEXT(D{r},"yyyy.mm.dd")'
+        ws[f'H{r}'] = f'=EOMONTH(C{r},0)'
+        ws[f'H{r}'].number_format = 'yyyy-mm-dd'
+
+
+task(6, 'd', '분기·날짜 글자·월말', '‘계산작업’ 시트의 회원 명단에서 다음 값을 함수로 구하십시오.',
+     ['가입 분기[F4:F11]: 가입일의 월로 분기를 구해 "Q1"처럼 표시하시오(1~3월 Q1). (ROUNDUP, MONTH 함수, & 연산자)',
+      '생일 표기[G4:G11]: 생년월일을 "1998.05.12" 모양의 글자로 표시하시오. (TEXT 함수)',
+      '첫 월말[H4:H11]: 가입한 달의 마지막 날짜를 구하시오(표시 형식은 이미 날짜로 지정되어 있음). (EOMONTH 함수)'],
+     [C('value', '가입 분기', 5, range='F4:F11', expected='auto'), C('formula', 'ROUNDUP·MONTH 사용', 2, range='F4:F11', funcs=['ROUNDUP', 'MONTH']),
+      C('value', '생일 표기', 5, range='G4:G11', expected='auto'), C('formula', 'TEXT 사용', 2, range='G4:G11', funcs=['TEXT']),
+      C('value', '첫 월말', 4, range='H4:H11', expected='auto'), C('formula', 'EOMONTH 사용', 2, range='H4:H11', funcs=['EOMONTH'])],
+     'F4: `="Q"&ROUNDUP(MONTH(C4)/3,0)`\nG4: `=TEXT(D4,"yyyy.mm.dd")`\nH4: `=EOMONTH(C4,0)` → 모두 11행까지',
+     '월을 3으로 나눠 올리면 분기(1~4)가 돼요. TEXT는 숫자·날짜를 원하는 모양의 글자로 바꾸고, EOMONTH(날짜, 0)은 그달의 마지막 날을 구해요.',
+     build=mem_sheet_d, solve=s_t06d, sheet='계산작업', lv=1)
+
+
+def order_sheet_e(ws):
+    order_sheet(ws)
+    ws['G3'] = '고객 등급'
+    ws['A16'] = '가장 많이 주문한 상품코드'
+
+
+def s_t07e(wb):
+    ws = wb.active
+    for r in range(4, 14):
+        ws[f'C{r}'] = f'=VLOOKUP(B{r},$H$5:$J$9,2,FALSE)'
+        ws[f'E{r}'] = f'=VLOOKUP(B{r},$H$5:$J$9,3,FALSE)'
+        ws[f'F{r}'] = f'=D{r}*E{r}'
+        ws[f'G{r}'] = f'=LOOKUP(F{r},{{0,100000,200000}},{{"일반","우수","VIP"}})'
+    ws['D16'] = '=INDEX(B4:B13,MATCH(MAX(D4:D13),D4:D13,0))'
+
+
+task(7, 'e', 'LOOKUP과 배열 상수', '‘계산작업’ 시트의 주문 내역에서 다음 값을 구하십시오.',
+     ['상품명[C4:C13]·단가[E4:E13]는 [상품표]에서 찾고, 금액[F4:F13]은 수량 × 단가로 구하시오. (VLOOKUP 함수)',
+      '고객 등급[G4:G13]: 금액이 200000 이상이면 "VIP", 100000 이상이면 "우수", 그 밖은 "일반"으로 표시하시오. (LOOKUP 함수와 배열 상수 {0,100000,200000})',
+      '수량이 가장 많은 주문의 상품코드를 [D16] 셀에 표시하시오. (INDEX, MATCH, MAX 함수)'],
+     [C('value', '상품명·단가·금액', 5, range='C4:F13', expected='auto'),
+      C('value', '고객 등급', 6, range='G4:G13', expected='auto'), C('formula', 'LOOKUP 사용', 3, range='G4:G13', funcs=['LOOKUP']),
+      C('value', '가장 많이 주문한 상품코드', 4, range='D16', expected='auto'), C('formula', 'INDEX·MATCH·MAX 사용', 2, range='D16', funcs=['INDEX', 'MATCH', 'MAX'])],
+     'C4: `=VLOOKUP(B4,$H$5:$J$9,2,FALSE)`, E4: `=VLOOKUP(B4,$H$5:$J$9,3,FALSE)`, F4: `=D4*E4`\nG4: `=LOOKUP(F4,{0,100000,200000},{"일반","우수","VIP"})` → 13행까지\nD16: `=INDEX(B4:B13,MATCH(MAX(D4:D13),D4:D13,0))`',
+     'LOOKUP(값, 기준 배열, 결과 배열)은 기준 배열에서 값 이하 중 가장 큰 값을 찾아 같은 위치의 결과를 돌려줘요. { } 안에 쉼표로 늘어놓은 것을 배열 상수라고 해요.',
+     build=order_sheet_e, solve=s_t07e, sheet='계산작업', lv=1)
+
+
+_avg = sum(r[4] for r in SALE) / len(SALE)
+_q = [r[3] for r in SALE if r[4] >= _avg]
+DAVG_ABOVE = round(sum(_q) / len(_q) + 1e-9, 1)  # LibreOffice는 수식 조건의 DAVERAGE를 계산하지 못해(#VALUE!) 파이썬으로 구한다
+
+
+def sale_sheet_d(ws):
+    sale_sheet(ws)
+    ws['A17'], ws['A18'] = '평균 이상 매출의 평균 수량', '강남·노트북 매출 합계'
+    ws['H6'], ws['I6'], ws['H7'], ws['I7'] = '지점', '제품', '강남', '노트북'
+
+
+def s_t08d(wb):
+    ws = wb.active
+    ws['K3'], ws['K4'] = '조건', '=E4>=AVERAGE($E$4:$E$15)'
+    ws['D17'] = '=ROUND(DAVERAGE(A3:E15,4,K3:K4),1)'
+    ws['D18'] = '=DSUM(A3:E15,5,H6:I7)'
+
+
+task(8, 'd', '수식 조건의 데이터베이스 함수', '‘계산작업’ 시트의 판매 현황에서 다음 값을 구하십시오.',
+     ['매출이 전체 매출 평균 이상인 판매의 평균 수량을 [D17] 셀에 소수 첫째 자리까지 반올림해 구하시오. 조건은 K3:K4에 직접 만들되, K3에는 ‘조건’, K4에는 AVERAGE 함수를 쓴 수식을 입력하시오. (ROUND, DAVERAGE 함수)',
+      '지점이 강남이면서 제품이 노트북인 판매의 매출 합계를 [D18] 셀에 구하시오. 조건은 [H6:I7]을 쓰시오. (DSUM 함수)'],
+     [C('formula', 'K4 수식 조건(AVERAGE)', 3, range='K4', funcs=['AVERAGE']),
+      C('value', '평균 이상 매출의 평균 수량', 7, range='D17', expected=[DAVG_ABOVE]), C('formula', 'ROUND·DAVERAGE 사용', 3, range='D17', funcs=['ROUND', 'DAVERAGE']),
+      C('value', '강남·노트북 매출 합계', 5, range='D18', expected='auto'), C('formula', 'DSUM 사용', 2, range='D18', funcs=['DSUM'])],
+     'K3에 조건, K4에 `=E4>=AVERAGE($E$4:$E$15)` 입력(첫 데이터 행 기준, 평균 범위 고정)\nD17: `=ROUND(DAVERAGE(A3:E15,4,K3:K4),1)`\nD18: `=DSUM(A3:E15,5,H6:I7)`',
+     '수식 조건은 첫 데이터 행(4행)을 기준으로 쓰면 행마다 자동으로 바뀌어 검사돼요. 이때 조건 범위의 첫 칸에는 필드 이름이 아닌 다른 이름을 써요.',
+     build=sale_sheet_d, solve=s_t08d, sheet='계산작업', lv=1, refskip=['평균 이상 매출의 평균 수량'])
+
+
 def macro_sheet_c(ws):
     title(ws, '지역별 월 판매량', 'A1')
     table(ws, 3, CHART_HEAD, CHART + [['평균', None, None, None]])
@@ -1590,7 +1727,12 @@ def main():
             t['solve'](wb2)
             wb2.save(os.path.join(REF, pid(t) + '.xlsx'))
         if t['lo_pivot']:
-            subprocess.run(['python3', os.path.join(ROOT, 'tools', 'lo_pivot.py'), path, os.path.join(REF, pid(t) + '.pivot.xlsx')] + t['lo_pivot'], check=True, capture_output=True, timeout=180)
+            for attempt in range(3):  # LibreOffice가 가끔 처음 띄울 때 멈추거나 죽는다
+                r = subprocess.run(['python3', os.path.join(ROOT, 'tools', 'lo_pivot.py'), path, os.path.join(REF, pid(t) + '.pivot.xlsx')] + t['lo_pivot'], capture_output=True, timeout=180)
+                if r.returncode == 0:
+                    break
+            else:
+                raise SystemExit(f'{pid(t)}: LibreOffice 피벗 만들기 실패')
     refs = [os.path.join(REF, pid(t) + '.xlsx') for t in xl if t['solve']]
     subprocess.run(['soffice', '--headless', '--calc', '--convert-to', 'xlsx', '--outdir', os.path.join(REF, 'calc')] + refs, check=True, capture_output=True, timeout=600)
     jobs = []
@@ -1598,7 +1740,7 @@ def main():
         if t['solve']:
             t['checks'] = fill_auto(t['checks'], os.path.join(REF, 'calc', pid(t) + '.xlsx'))
             jobs.append(dict(checks=t['checks'], file=os.path.join(REF, pid(t) + '.xlsx'), values=os.path.join(REF, 'calc', pid(t) + '.xlsx'), want='full', id=pid(t),
-                             skip=[c['label'] for c in t['checks'] if c['t'] in t['refskip']]))
+                             skip=[c['label'] for c in t['checks'] if c['t'] in t['refskip'] or c['label'] in t['refskip']]))
         if t['lo_pivot']:
             jobs.append(dict(checks=t['checks'], file=os.path.join(REF, pid(t) + '.pivot.xlsx'), want='full', id=pid(t) + '(LibreOffice 피벗)'))
         assert all(c.get('expected') != 'auto' for c in t['checks']), pid(t)

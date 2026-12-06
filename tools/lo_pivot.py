@@ -5,13 +5,16 @@ import subprocess, time, sys, os, uno
 from com.sun.star.beans import PropertyValue
 from com.sun.star.table import CellAddress, CellRangeAddress
 src, out, rows, cols, data, at, pages = sys.argv[1], sys.argv[2], sys.argv[3].split(',') if sys.argv[3] else [], sys.argv[4].split(',') if sys.argv[4] else [], sys.argv[5], sys.argv[6], sys.argv[7].split(',') if len(sys.argv) > 7 and sys.argv[7] else []
-p = subprocess.Popen(['soffice', '--headless', '--invisible', '--norestore', '--accept=socket,host=localhost,port=2099;urp;'])
+import tempfile
+prof = tempfile.mkdtemp(prefix='lo_pivot_')
+port = 2100 + os.getpid() % 500
+p = subprocess.Popen(['soffice', '-env:UserInstallation=file://' + prof, '--headless', '--invisible', '--norestore', f'--accept=socket,host=localhost,port={port};urp;'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 ctx = None
 for _ in range(40):
     try:
         local = uno.getComponentContext()
         resolver = local.ServiceManager.createInstanceWithContext('com.sun.star.bridge.UnoUrlResolver', local)
-        ctx = resolver.resolve('uno:socket,host=localhost,port=2099;urp;StarOffice.ComponentContext')
+        ctx = resolver.resolve(f'uno:socket,host=localhost,port={port};urp;StarOffice.ComponentContext')
         break
     except Exception:
         time.sleep(0.5)
@@ -44,4 +47,13 @@ a.Column = col; a.Row = row
 dp.insertNewByName('P1', a, desc)
 doc.storeToURL(uno.systemPathToFileUrl(os.path.abspath(out)), (pv('FilterName', 'Calc MS Excel 2007 XML'),))
 doc.close(True)
-p.terminate()
+try:
+    desktop.terminate()
+except Exception:
+    pass
+try:
+    p.wait(timeout=20)
+except Exception:
+    p.kill()
+import shutil
+shutil.rmtree(prof, ignore_errors=True)
