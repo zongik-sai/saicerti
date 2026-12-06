@@ -49,7 +49,7 @@ export function optionOrder(options: string[], seed: string, fixed = false): num
 }
 
 /** 중간 점검 한 단계. 맞히면 ✓(세 번 틀리면 정답 보기). 단계 이동은 문제 화면에서 자유롭게 한다. */
-const CODE_LABEL: Record<ProblemKind, string> = { fix: '틀린 코드(이 중 한 줄이 틀렸어요)', blank: '빈칸이 있는 코드', write: '처음 코드', choice: '' };
+const CODE_LABEL: Record<ProblemKind, string> = { fix: '틀린 코드(이 중 한 줄이 틀렸어요)', blank: '빈칸이 있는 코드', write: '처음 코드', choice: '', xlsx: '' };
 
 /**
  * 중간 점검에서 보는 코드: 코드를 보고 푸는 단계(code: 'start')는 질문 위에 펼쳐서,

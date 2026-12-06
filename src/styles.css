@@ -578,3 +578,15 @@ table.data.acc-table .acc-date, table.data.acc-table .acc-email { white-space: n
   .t-kpi b { font-size: 1.05rem; }
   .t-kpi span { font-size: 0.72rem; }
 }
+
+/* 컴활(선생님 요청 2026-12-06): 엑셀 작업(파일 올려 채점)·1급 표시 */
+.badge.xlsx { border-color: color-mix(in srgb, #1d6f42 55%, transparent); color: #1d6f42; }
+.badge.lv1 { border-color: color-mix(in srgb, #c2410c 50%, transparent); color: #c2410c; font-size: 0.72rem; margin-left: 0.3rem; padding: 0 0.35rem; }
+.notice.good { background: var(--ok-soft, #ecfdf3); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.xlsx-steps { margin: 0.5rem 0 0.75rem; padding-left: 1.3rem; display: grid; gap: 0.45rem; }
+.xlsx-tasks { margin: 0.3rem 0 0; padding-left: 1.3rem; display: grid; gap: 0.3rem; }
+.xlsx-results { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.2rem; }
+.xlsx-results li.ok > span:first-child { color: var(--ok); font-weight: 700; }
+.xlsx-results li.no > span:first-child { color: var(--bad); font-weight: 700; }
+.xlsx-answer { margin: 0.3rem 0 0.6rem; padding-left: 1.3rem; display: grid; gap: 0.2rem; }
+label.btn.disabled { opacity: 0.6; pointer-events: none; }

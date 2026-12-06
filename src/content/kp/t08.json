@@ -1,0 +1,167 @@
+{
+  "course": "kp2",
+  "type": 8,
+  "typeTitle": "데이터베이스 함수",
+  "kind": "xlsx",
+  "area": "B2",
+  "skills": [
+    "DSUM·DAVERAGE",
+    "DCOUNTA·DMAX",
+    "조건 범위",
+    "필드 번호·이름"
+  ],
+  "intro": "DSUM·DAVERAGE·DCOUNTA·DMAX로 조건 범위에 맞는 레코드만 계산하는 계산작업이에요.",
+  "concept": {
+    "text": "데이터베이스 함수는 (표 전체, 계산할 필드, 조건 범위) 순서로 써요. 표 전체에는 필드 이름 행까지 넣고, 필드는 열 번호(예: 5)나 필드 이름 셀(예: E3)로 지정해요.",
+    "table": {
+      "head": [
+        "수식",
+        "뜻"
+      ],
+      "rows": [
+        [
+          "=DSUM(A3:E15,5,H3:H4)",
+          "조건에 맞는 매출 합계"
+        ],
+        [
+          "=DAVERAGE(A3:E15,\"수량\",H3:H4)",
+          "조건에 맞는 수량 평균"
+        ],
+        [
+          "=DCOUNTA(A3:E15,2,조건)",
+          "조건에 맞는 담당자 수"
+        ]
+      ]
+    }
+  },
+  "problems": [
+    {
+      "id": "kp-t08-a",
+      "version": 1,
+      "title": "지점 합계·제품 평균",
+      "statement": "‘계산작업’ 시트의 판매 현황에서 다음 값을 구하십시오.",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "tests": [],
+      "solution": "D17: `=DSUM(A3:E15,5,H3:H4)` (5 = 매출 열, E3으로 써도 됨)\nD18: `=ROUND(DAVERAGE(A3:E15,4,I3:I4),1)`",
+      "steps": [],
+      "explain": "데이터베이스 함수의 첫 인수에는 필드 이름 행(3행)까지 포함해야 해요. 조건 범위도 필드 이름과 조건 값 두 행이에요.",
+      "kind": "xlsx",
+      "xlsx": {
+        "file": "kp-t08-a.xlsx",
+        "tasks": [
+          "강남 지점의 매출 합계를 [D17] 셀에 구하시오. 조건은 [H3:H4]를 쓰시오. (DSUM 함수)",
+          "제품이 노트북인 판매의 평균 수량을 [D18] 셀에 소수 첫째 자리까지 반올림해 구하시오. 조건은 [I3:I4]를 쓰시오. (ROUND, DAVERAGE 함수)"
+        ],
+        "checks": [
+          {
+            "t": "value",
+            "label": "강남 매출 합계",
+            "points": 6,
+            "range": "D17",
+            "expected": [
+              39550000
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "DSUM 사용",
+            "points": 4,
+            "range": "D17",
+            "funcs": [
+              "DSUM"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "노트북 평균 수량",
+            "points": 6,
+            "range": "D18",
+            "expected": [
+              11
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "ROUND·DAVERAGE 사용",
+            "points": 4,
+            "range": "D18",
+            "funcs": [
+              "ROUND",
+              "DAVERAGE"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "kp-t08-b",
+      "version": 1,
+      "title": "두 조건 개수·최댓값의 지점",
+      "statement": "‘계산작업’ 시트의 판매 현황에서 다음 값을 구하십시오.",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "tests": [],
+      "solution": "D17: `=DCOUNTA(A3:E15,2,H6:I7)&\"명\"`(조건 두 개를 같은 행에 = 그리고)\nD18: `=INDEX(A4:A15,MATCH(DMAX(A3:E15,5,I3:I4),E4:E15,0))`",
+      "steps": [],
+      "explain": "DMAX로 조건에 맞는 최대 매출을 구한 뒤, MATCH로 그 매출이 몇 번째 행인지 찾고 INDEX로 같은 행의 지점을 가져와요.",
+      "kind": "xlsx",
+      "xlsx": {
+        "file": "kp-t08-b.xlsx",
+        "tasks": [
+          "지점이 홍대이면서 제품이 태블릿인 판매의 담당자 수를 [D17] 셀에 \"2명\"처럼 구하시오. 조건은 [H6:I7]을 쓰시오. (DCOUNTA 함수, & 연산자)",
+          "노트북 판매 가운데 매출이 가장 큰 판매의 지점을 [D18] 셀에 표시하시오. 조건은 [I3:I4]를 쓰시오. (INDEX, MATCH, DMAX 함수)"
+        ],
+        "checks": [
+          {
+            "t": "value",
+            "label": "담당자 수",
+            "points": 5,
+            "range": "D17",
+            "expected": [
+              "2명"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "DCOUNTA 사용",
+            "points": 4,
+            "range": "D17",
+            "funcs": [
+              "DCOUNTA"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "최대 매출 지점",
+            "points": 6,
+            "range": "D18",
+            "expected": [
+              "홍대"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "INDEX·MATCH·DMAX 사용",
+            "points": 5,
+            "range": "D18",
+            "funcs": [
+              "INDEX",
+              "MATCH",
+              "DMAX"
+            ]
+          }
+        ]
+      },
+      "level": 1
+    }
+  ]
+}

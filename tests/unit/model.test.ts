@@ -73,7 +73,7 @@ describe('[심화]·모의고사 잠금(선생님 요청 2026-11-27)', () => {
   it('심화 id를 알아보고, 기록 정리에서 남긴다', () => {
     expect(isAdvId('pyb-t01-adv3')).toBe(true);
     expect(isAdvId('pyb-t01-a')).toBe(false);
-    const s = sanitize({ probs: { 'pyb-t01-adv1': { solved: true }, 'pyb-t01-adv6': {}, 'cb-t10-adv5': {} }, advOpen: ['t01', 't01', 't21', 3, 't10'] });
+    const s = sanitize({ probs: { 'pyb-t01-adv1': { solved: true }, 'pyb-t01-adv6': {}, 'cb-t10-adv5': {} }, advOpen: ['t01', 't01', 't31', 3, 't10'] });
     expect(Object.keys(s.probs).sort()).toEqual(['cb-t10-adv5', 'pyb-t01-adv1']);
     expect(s.advOpen).toEqual(['t01', 't10']);
   });

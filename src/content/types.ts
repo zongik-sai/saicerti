@@ -1,8 +1,8 @@
 /** 문제 데이터 형식(docs/CONTENT_SCHEMA.md). 검수: python3 tools/validate.py */
-export type CourseId = 'pyb' | 'pya' | 'cb' | 'd2';
+export type CourseId = 'pyb' | 'pya' | 'cb' | 'd2' | 'kw2' | 'kw1' | 'kp2' | 'kp1';
 export type Lang = 'python' | 'c';
 /** choice: 객관식(Data 과정의 이론 문제) */
-export type ProblemKind = 'blank' | 'fix' | 'write' | 'choice';
+export type ProblemKind = 'blank' | 'fix' | 'write' | 'choice' | 'xlsx';
 export type CompareMode = 'exact' | 'float';
 export type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 
@@ -75,6 +75,31 @@ export interface Problem {
   data?: { files: string[]; plot?: boolean };
   /** Data 과정: 정답 예시(형식만, 예: "0.12") */
   answerFormat?: string;
+  /** 컴활 공통 문제은행: 1이면 1급 과정에만 나오는 문제(같은 단원을 1급에서 더 깊게) */
+  level?: 1;
+  /** 컴활 실기: 연습 파일(public/data/kp/)을 엑셀에서 작업해 올리면 브라우저 안에서 확인할 항목 */
+  xlsx?: XlsxTask;
+}
+
+/** 컴활 실기 엑셀 작업(파일 올려 채점, 선생님 요청 2026-12-06). 확인은 src/grader/xlsxcheck.py */
+export interface XlsxTask {
+  /** 내려받을 연습 파일 이름(public/data/kp/) */
+  file: string;
+  /** 지시사항(시험지처럼 번호 순서대로) */
+  tasks: string[];
+  /** 확인 항목(형식: docs/KP_BRIEF.md). 배점 합계 = 이 문제 점수 */
+  checks: XlsxCheck[];
+  /** 매크로 작업이면 .xlsm으로 저장해 올린다 */
+  macro?: boolean;
+}
+
+export interface XlsxCheck {
+  /** 확인 종류: value·formula·numfmt·font·fill·align·merge·border·cf·dv·sorted·chart·pivot·macro·sheet 등 */
+  t: string;
+  /** 학생에게 보이는 확인 내용(예: 'E3:E12에 판매 금액') */
+  label: string;
+  points: number;
+  [k: string]: Json;
 }
 
 /** 문제의 형식(문제에 따로 적혀 있으면 그것, 아니면 유형의 형식) */
@@ -100,8 +125,10 @@ export interface TypeFile {
   problems: Problem[];
   /** [심화] 1~5(불러올 때 adv 파일에서 붙임) */
   adv?: AdvSet;
-  /** Data 2급: 시험 영역 id(CourseMeta.areas) */
+  /** Data 2급·컴활: 시험 영역 id(CourseMeta.areas) */
   area?: string;
+  /** 컴활 공통 문제은행: 1이면 1급 과정에만 나오는 단원(2급 과정에서는 뺌) */
+  level?: 1;
   /** Data 2급: 유형의 핵심 개념(2~4문장 + 작은 표 예시)과 더 배울 배움 숲 Data 단원 */
   concept?: Concept;
 }
@@ -148,6 +175,7 @@ export const KIND_LABEL: Record<ProblemKind, string> = {
   fix: '한 줄 수정',
   write: '함수 작성',
   choice: '객관식',
+  xlsx: '엑셀 작업',
 };
 
 export const KIND_TASK: Record<ProblemKind, string> = {
@@ -155,4 +183,5 @@ export const KIND_TASK: Record<ProblemKind, string> = {
   fix: '틀린 한 줄만 고쳐요(두 줄 이상 바꾸면 채점하지 않아요).',
   write: 'solution 함수를 직접 작성해요.',
   choice: '보기 중 알맞은 답을 하나 골라요.',
+  xlsx: '연습 파일을 엑셀에서 작업해 저장한 뒤 올려요.',
 };

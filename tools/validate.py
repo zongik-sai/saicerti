@@ -444,6 +444,11 @@ def main():
             sys.path.insert(0, os.path.join(ROOT, 'tools'))
             import validate_d2  # noqa: E402
             n += validate_d2.check_file(sys.modules[__name__], f, seen, fill)
+        elif re.search(r'[/\\]content[/\\]k[wp][/\\]', f):
+            # 컴활 필기(kw)·실기(kp) 공통 문제은행(tools/validate_kom.py)
+            sys.path.insert(0, os.path.join(ROOT, 'tools'))
+            import validate_kom  # noqa: E402
+            n += validate_kom.check_file(sys.modules[__name__], f, seen, fill)
         else:
             n += check_file(f, seen)
     if ERRORS:

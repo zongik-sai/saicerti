@@ -345,7 +345,7 @@ function ProblemRoute({ course, learnerKey, remote, preview }: RouteProps) {
   const typePids = [...f.type.problems, ...(f.type.adv?.problems ?? [])].map((p) => p.id);
   const strict: StrictScope = {
     key: `${course.id}:${tkey}`,
-    label: course.id === 'd2' ? `시험 ${f.type.type}번 유형` : `유형 ${f.type.type}`,
+    label: courseMeta(course.id)?.unitLabel === 'unit' ? `단원 ${f.type.type}` : course.id === 'd2' ? `시험 ${f.type.type}번 유형` : `유형 ${f.type.type}`,
     locks: lockCount(prog.state, tkey),
     limit: LOCK_LIMIT,
     onLock: () => {

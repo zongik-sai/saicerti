@@ -24,7 +24,28 @@ export interface CourseMeta {
   style?: 'exam';
   /** style exam: 영역 목록(유형 파일의 area가 이 id) */
   areas?: AreaMeta[];
+  /** 컴활: 공통 문제은행에서 이 급수에 맞는 단원·문제만 쓴다(2급이면 level 1 단원·문제를 뺌) */
+  level?: 1 | 2;
+  /** 유형 번호 표시: exam = '시험 n번'(Data 2급), unit = '단원 n'(컴활) */
+  unitLabel?: 'exam' | 'unit';
+  /** 과정 화면의 시험 구성 한 줄(없으면 Data 2급 방식으로 객관식·작업형 문항 수를 센다) */
+  examNote?: string;
 }
+
+/** 컴활 필기 영역(2027~2029 출제기준 과목) */
+export const KW_AREAS: AreaMeta[] = [
+  { id: 'A1', name: '컴퓨터 일반', desc: '컴퓨터 구조·운영체제(Windows 11)·정보통신·디지털 정보 활용·AI 기초·정보 보안(1급·2급 같은 범위).' },
+  { id: 'A2', name: '스프레드시트 일반', desc: '엑셀의 입력·서식·수식과 함수·차트·출력·데이터 관리와 분석·매크로(1급은 배열 수식·VBA까지).' },
+  { id: 'A3', name: '데이터베이스 일반', desc: '액세스의 데이터베이스 개념·테이블·쿼리·폼·보고서·매크로와 VBA(1급만).' },
+];
+/** 컴활 실기 영역(시험 작업 순서) */
+export const KP_AREAS: AreaMeta[] = [
+  { id: 'B1', name: '기본작업', desc: '데이터 입력, 셀 서식, 조건부 서식, 고급 필터처럼 시트를 꾸미고 걸러 내는 작업이에요.' },
+  { id: 'B2', name: '계산작업', desc: '논리·수학·통계·텍스트·날짜·찾기·데이터베이스 함수로 값을 계산해요(1급은 배열 수식·재무·사용자 정의 함수까지).' },
+  { id: 'B3', name: '분석작업', desc: '정렬·부분합, 피벗 테이블, 시나리오·목표값 찾기·데이터 표·통합으로 데이터를 분석해요.' },
+  { id: 'B4', name: '기타작업', desc: '매크로를 기록하고 차트를 만들거나 고쳐요(1급은 VBA 프로시저까지).' },
+  { id: 'B5', name: '데이터베이스 실무', desc: '액세스의 테이블·폼·보고서·쿼리 작업(1급만). 액세스 파일은 브라우저에서 읽을 수 없어 쿼리는 SQL로, 나머지는 설정값으로 연습해요.' },
+];
 
 /** Data 2급 영역: YBM DATA 2급 Python 교재 단원(빅데이터·데이터 수집 및 전처리·데이터 탐색과 이해·데이터 분석·데이터 시각화) 순서 */
 export const D2_AREAS: AreaMeta[] = [
@@ -73,6 +94,62 @@ export const COURSES: CourseMeta[] = [
     style: 'exam',
     areas: D2_AREAS,
   },
+  {
+    id: 'kw2',
+    name: '컴활 2급 필기 테스트',
+    exam: '컴퓨터활용능력 2급 필기(2027~2029 출제기준) 대비',
+    blurb: '컴퓨터 일반과 스프레드시트 일반을 단원별 객관식으로 연습해요. 1급 필기와 같은 문제은행을 쓰고, 1급에서는 같은 단원을 더 깊게 다뤄요.',
+    path: '/comp2',
+    examMinutes: 40,
+    total: 49,
+    style: 'exam',
+    areas: KW_AREAS,
+    level: 2,
+    unitLabel: 'unit',
+    examNote: '실제 시험 40분 · 객관식 40문항(컴퓨터 일반 20 + 스프레드시트 일반 20) · 과목당 40점 이상, 평균 60점 이상',
+  },
+  {
+    id: 'kw1',
+    name: '컴활 1급 필기 테스트',
+    exam: '컴퓨터활용능력 1급 필기(2027~2029 출제기준) 대비',
+    blurb: '컴퓨터 일반·스프레드시트 일반·데이터베이스 일반을 단원별 객관식으로 연습해요. 2급과 같은 단원은 2급 문제에 1급 깊이의 문제를 더했어요.',
+    path: '/comp1',
+    examMinutes: 60,
+    total: 102,
+    style: 'exam',
+    areas: KW_AREAS,
+    level: 1,
+    unitLabel: 'unit',
+    examNote: '실제 시험 60분 · 객관식 60문항(과목마다 20) · 과목당 40점 이상, 평균 60점 이상',
+  },
+  {
+    id: 'kp2',
+    name: '컴활 2급 실기 테스트',
+    exam: '컴퓨터활용능력 2급 실기(스프레드시트 실무) 대비',
+    blurb: '연습 파일을 내려받아 엑셀에서 작업하고, 저장한 파일을 올리면 이 브라우저 안에서 채점해요(파일은 서버로 가지 않음).',
+    path: '/comp2x',
+    examMinutes: 40,
+    total: 13,
+    style: 'exam',
+    areas: KP_AREAS.slice(0, 4),
+    level: 2,
+    unitLabel: 'unit',
+    examNote: '실제 시험 40분 · 컴퓨터 작업형 5문항 이내(기본작업 20 · 계산작업 40 · 분석작업 20 · 기타작업 20) · 70점 이상',
+  },
+  {
+    id: 'kp1',
+    name: '컴활 1급 실기 테스트',
+    exam: '컴퓨터활용능력 1급 실기(스프레드시트·데이터베이스 실무) 대비',
+    blurb: '엑셀 작업은 파일을 올려 이 브라우저 안에서 채점하고, 액세스 작업은 쿼리(SQL)와 설정값으로 연습해요. 2급과 같은 단원은 1급 깊이의 문제를 더했어요.',
+    path: '/comp1x',
+    examMinutes: 90,
+    total: 37,
+    style: 'exam',
+    areas: KP_AREAS,
+    level: 1,
+    unitLabel: 'unit',
+    examNote: '실제 시험 90분(스프레드시트 45 + 데이터베이스 45) · 컴퓨터 작업형 10문항 이내 · 두 과목 모두 70점 이상',
+  },
 ];
 
 export const courseMeta = (id: string): CourseMeta | undefined => COURSES.find((c) => c.id === id);
@@ -83,6 +160,11 @@ const loaders: Record<CourseId, Record<string, () => Promise<TypeFile>>> = {
   pya: import.meta.glob<TypeFile>('./pya/t*.json', { import: 'default' }),
   cb: import.meta.glob<TypeFile>('./cb/t*.json', { import: 'default' }),
   d2: import.meta.glob<TypeFile>('./d2/t*.json', { import: 'default' }),
+  // 컴활: 필기(kw)·실기(kp) 공통 문제은행을 2급·1급이 함께 쓴다(2급은 level 1 단원·문제를 뺌)
+  kw2: import.meta.glob<TypeFile>('./kw/t*.json', { import: 'default' }),
+  kw1: import.meta.glob<TypeFile>('./kw/t*.json', { import: 'default' }),
+  kp2: import.meta.glob<TypeFile>('./kp/t*.json', { import: 'default' }),
+  kp1: import.meta.glob<TypeFile>('./kp/t*.json', { import: 'default' }),
 };
 
 const mockLoaders: Record<CourseId, Record<string, () => Promise<TypeFile>>> = {
@@ -90,6 +172,10 @@ const mockLoaders: Record<CourseId, Record<string, () => Promise<TypeFile>>> = {
   pya: import.meta.glob<TypeFile>('./pya/mock/t*.json', { import: 'default' }),
   cb: import.meta.glob<TypeFile>('./cb/mock/t*.json', { import: 'default' }),
   d2: {},
+  kw2: {},
+  kw1: {},
+  kp2: {},
+  kp1: {},
 };
 /** Data 과정 모의고사: 시험지 순서대로 문항을 담은 파일(mN.json) */
 const mockFileLoaders: Partial<Record<CourseId, Record<string, () => Promise<MockFile>>>> = {
@@ -100,9 +186,19 @@ const advLoaders: Record<CourseId, Record<string, () => Promise<TypeFile>>> = {
   pyb: import.meta.glob<TypeFile>('./pyb/adv/t*.json', { import: 'default' }),
   pya: import.meta.glob<TypeFile>('./pya/adv/t*.json', { import: 'default' }),
   cb: import.meta.glob<TypeFile>('./cb/adv/t*.json', { import: 'default' }),
-  // Data 2급은 [심화] 없이 유형마다 연습 5문제(style exam)
+  // Data 2급·컴활은 [심화] 없이 단원마다 연습 문제(style exam)
   d2: {},
+  kw2: {},
+  kw1: {},
+  kp2: {},
+  kp1: {},
 };
+
+/** 컴활 공통 문제은행: 2급 과정이면 1급 전용(level 1) 단원·문제를 뺀다 */
+export function forLevel(types: TypeFile[], level: 1 | 2 | undefined): TypeFile[] {
+  if (level !== 2) return types;
+  return types.filter((t) => t.level !== 1).map((t) => ({ ...t, problems: t.problems.filter((p) => p.level !== 1) }));
+}
 
 /** Data 과정 문제는 객관식·데이터 문제에 없는 칸(매개변수·예시 등)을 빈 값으로 채워 같은 모양으로 쓴다 */
 const PROBLEM_DEFAULTS: Pick<Problem, 'params' | 'returns' | 'funcName' | 'argNames' | 'examples' | 'tests' | 'code' | 'solution'> = { params: [], returns: [], funcName: 'solution', argNames: [], examples: [], tests: [], code: '', solution: '' };
@@ -158,7 +254,7 @@ export function loadCourse(id: CourseId): Promise<Course> {
     const allM = (ls: Record<string, () => Promise<MockFile>> = {}) => Promise.all(Object.values(ls).map((l) => l()));
     p = Promise.all([all(loaders[id]), all(mockLoaders[id]), all(advLoaders[id]), allM(mockFileLoaders[id])]).then(([types, mocks, adv, mockFiles]) => {
       const ts = attachAdv(
-        types
+        forLevel(types, meta.level)
           .filter((t) => t && Array.isArray(t.problems))
           .map(normalizeType)
           .sort((a, b) => a.type - b.type),

@@ -1,0 +1,228 @@
+{
+  "course": "kp2",
+  "type": 5,
+  "typeTitle": "통계 함수",
+  "kind": "xlsx",
+  "area": "B2",
+  "skills": [
+    "RANK.EQ",
+    "COUNTIF·AVERAGEIF",
+    "LARGE·SMALL·MEDIAN",
+    "MAX·MIN과 조건 결합"
+  ],
+  "intro": "RANK.EQ·COUNTIF·AVERAGEIF·LARGE·MEDIAN 같은 통계 함수로 순위·개수·평균을 구하는 계산작업이에요.",
+  "concept": {
+    "text": "RANK.EQ(수, 범위, 0)은 큰 값이 1위인 순위를 구해요. COUNTIF·AVERAGEIF는 조건에 맞는 셀만 세거나 평균을 내요. 순위 범위처럼 복사할 때 바뀌면 안 되는 범위는 $로 고정해요.",
+    "table": {
+      "head": [
+        "수식",
+        "뜻"
+      ],
+      "rows": [
+        [
+          "=RANK.EQ(F4,$F$4:$F$15)",
+          "총점 순위(큰 값이 1위)"
+        ],
+        [
+          "=COUNTIF(C4:C15,\"서울\")",
+          "서울 인원"
+        ],
+        [
+          "=LARGE(F4:F15,2)",
+          "두 번째로 큰 총점"
+        ]
+      ]
+    }
+  },
+  "problems": [
+    {
+      "id": "kp-t05-a",
+      "version": 1,
+      "title": "순위·인원·조건 평균",
+      "statement": "‘계산작업’ 시트의 자격 시험 결과 표에서 다음 값을 함수로 구하십시오.",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "tests": [],
+      "solution": "G4: `=RANK.EQ(F4,$F$4:$F$15)&\"위\"` → G15까지\nD18: `=COUNTIF(C4:C15,\"서울\")&\"명\"`\nD19: `=ROUND(AVERAGEIF(C4:C15,\"부산\",E4:E15),1)`",
+      "steps": [],
+      "explain": "RANK.EQ의 세 번째 인수를 생략하거나 0이면 내림차순(큰 값이 1위)이에요. & 연산자로 계산 결과 뒤에 글자를 붙일 수 있어요.",
+      "kind": "xlsx",
+      "xlsx": {
+        "file": "kp-t05-a.xlsx",
+        "tasks": [
+          "순위[G4:G15]: 총점이 큰 사람이 1위가 되도록 순위를 구해 \"1위\"처럼 표시하시오. (RANK.EQ 함수, & 연산자)",
+          "서울 응시자 수를 [D18] 셀에 \"5명\"처럼 표시하시오. (COUNTIF 함수, & 연산자)",
+          "부산 응시자의 실기 평균을 [D19] 셀에 소수 첫째 자리까지 반올림해 구하시오. (ROUND, AVERAGEIF 함수)"
+        ],
+        "checks": [
+          {
+            "t": "value",
+            "label": "순위 값",
+            "points": 5,
+            "range": "G4:G15",
+            "expected": [
+              "7위",
+              "8위",
+              "1위",
+              "12위",
+              "4위",
+              "10위",
+              "5위",
+              "6위",
+              "10위",
+              "9위",
+              "2위",
+              "3위"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "RANK.EQ 사용",
+            "points": 3,
+            "range": "G4:G15",
+            "funcs": [
+              "RANK.EQ"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "서울 응시자 수",
+            "points": 3,
+            "range": "D18",
+            "expected": [
+              "5명"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "COUNTIF 사용",
+            "points": 2,
+            "range": "D18",
+            "funcs": [
+              "COUNTIF"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "부산 실기 평균",
+            "points": 4,
+            "range": "D19",
+            "expected": [
+              88.5
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "ROUND·AVERAGEIF 사용",
+            "points": 3,
+            "range": "D19",
+            "funcs": [
+              "ROUND",
+              "AVERAGEIF"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "kp-t05-b",
+      "version": 1,
+      "title": "추천 대상·2위 점수·중앙값",
+      "statement": "‘계산작업’ 시트의 자격 시험 결과 표에서 다음 값을 함수로 구하십시오.",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "tests": [],
+      "solution": "H4: `=IF(AND(F4>=AVERAGE($F$4:$F$15),E4>=MAX($E$4:$E$15)*0.9),\"추천\",\"\")` → H15까지\nD20: `=LARGE(F4:F15,2)`\nD21: `=MEDIAN(D4:D15)`",
+      "steps": [],
+      "explain": "평균·최댓값을 구하는 범위는 모든 행에서 같아야 하니 $로 고정해요. MEDIAN은 크기순으로 늘어놓았을 때 가운데 값(개수가 짝수면 가운데 두 값의 평균)이에요.",
+      "kind": "xlsx",
+      "xlsx": {
+        "file": "kp-t05-b.xlsx",
+        "tasks": [
+          "비고[H4:H15]: 총점이 총점 평균 이상이면서 실기가 실기 최고 점수의 90% 이상이면 \"추천\", 아니면 빈칸으로 표시하시오. (IF, AND, AVERAGE, MAX 함수)",
+          "총점이 두 번째로 큰 점수를 [D20] 셀에 구하시오. (LARGE 함수)",
+          "필기 점수의 중앙값을 [D21] 셀에 구하시오. (MEDIAN 함수)"
+        ],
+        "checks": [
+          {
+            "t": "value",
+            "label": "비고 값",
+            "points": 6,
+            "range": "H4:H15",
+            "expected": [
+              "",
+              "",
+              "추천",
+              "",
+              "",
+              "",
+              "",
+              "추천",
+              "",
+              "",
+              "추천",
+              ""
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "비고 수식",
+            "points": 4,
+            "range": "H4:H15",
+            "funcs": [
+              "IF",
+              "AND",
+              "AVERAGE",
+              "MAX"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "2위 점수",
+            "points": 3,
+            "range": "D20",
+            "expected": [
+              181
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "LARGE 사용",
+            "points": 2,
+            "range": "D20",
+            "funcs": [
+              "LARGE"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "필기 중앙값",
+            "points": 3,
+            "range": "D21",
+            "expected": [
+              79.5
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "MEDIAN 사용",
+            "points": 2,
+            "range": "D21",
+            "funcs": [
+              "MEDIAN"
+            ]
+          }
+        ]
+      },
+      "level": 1
+    }
+  ]
+}

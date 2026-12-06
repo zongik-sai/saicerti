@@ -1,0 +1,252 @@
+{
+  "course": "kp2",
+  "type": 6,
+  "typeTitle": "텍스트·날짜 함수",
+  "kind": "xlsx",
+  "area": "B2",
+  "skills": [
+    "LEFT·RIGHT·MID",
+    "YEAR·MONTH·WEEKDAY",
+    "CHOOSE",
+    "REPLACE·DATEDIF(1급)"
+  ],
+  "intro": "LEFT·RIGHT·MID·REPLACE와 YEAR·WEEKDAY·CHOOSE·DATEDIF로 글자와 날짜를 다루는 계산작업이에요.",
+  "concept": {
+    "text": "텍스트 함수는 글자의 일부를 꺼내고(LEFT·MID·RIGHT), 날짜 함수는 날짜에서 연·월·요일을 꺼내요. WEEKDAY(날짜, 2)는 월요일을 1로 세므로 CHOOSE와 함께 요일 이름을 만들 수 있어요.",
+    "table": {
+      "head": [
+        "수식",
+        "결과"
+      ],
+      "rows": [
+        [
+          "=RIGHT(\"G-2301-M\",1)",
+          "M"
+        ],
+        [
+          "=MID(\"G-2301-M\",3,2)",
+          "23"
+        ],
+        [
+          "=CHOOSE(WEEKDAY(날짜,2),\"월\",…,\"일\")",
+          "요일 이름"
+        ],
+        [
+          "=YEAR(날짜)",
+          "연도"
+        ]
+      ]
+    }
+  },
+  "problems": [
+    {
+      "id": "kp-t06-a",
+      "version": 1,
+      "title": "가입 연도·성별·요일",
+      "statement": "‘계산작업’ 시트의 회원 명단에서 다음 값을 함수로 구하십시오.",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "tests": [],
+      "solution": "F4: `=YEAR(C4)&\"년\"`\nG4: `=IF(RIGHT(A4,1)=\"M\",\"남\",\"여\")`\nH4: `=CHOOSE(WEEKDAY(C4,2),\"월\",\"화\",\"수\",\"목\",\"금\",\"토\",\"일\")` → 모두 11행까지 채우기",
+      "steps": [],
+      "explain": "WEEKDAY(날짜,2)는 월요일=1 … 일요일=7이라 CHOOSE의 1~7번째 값과 바로 짝지을 수 있어요.",
+      "kind": "xlsx",
+      "xlsx": {
+        "file": "kp-t06-a.xlsx",
+        "tasks": [
+          "가입연도[F4:F11]: 가입일의 연도 뒤에 \"년\"을 붙여 \"2027년\"처럼 표시하시오. (YEAR 함수, & 연산자)",
+          "성별[G4:G11]: 회원번호의 마지막 글자가 \"M\"이면 \"남\", 아니면 \"여\"로 표시하시오. (IF, RIGHT 함수)",
+          "가입요일[H4:H11]: 가입일의 요일을 \"월\"~\"일\"로 표시하시오. 요일은 월요일이 1이 되는 방식을 쓰시오. (CHOOSE, WEEKDAY 함수)"
+        ],
+        "checks": [
+          {
+            "t": "value",
+            "label": "가입연도",
+            "points": 4,
+            "range": "F4:F11",
+            "expected": [
+              "2027년",
+              "2027년",
+              "2027년",
+              "2027년",
+              "2027년",
+              "2027년",
+              "2027년",
+              "2027년"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "YEAR 사용",
+            "points": 2,
+            "range": "F4:F11",
+            "funcs": [
+              "YEAR"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "성별",
+            "points": 4,
+            "range": "G4:G11",
+            "expected": [
+              "남",
+              "여",
+              "여",
+              "남",
+              "남",
+              "여",
+              "여",
+              "남"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "IF·RIGHT 사용",
+            "points": 3,
+            "range": "G4:G11",
+            "funcs": [
+              "IF",
+              "RIGHT"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "가입요일",
+            "points": 4,
+            "range": "H4:H11",
+            "expected": [
+              "월",
+              "토",
+              "일",
+              "토",
+              "수",
+              "목",
+              "목",
+              "일"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "CHOOSE·WEEKDAY 사용",
+            "points": 3,
+            "range": "H4:H11",
+            "funcs": [
+              "CHOOSE",
+              "WEEKDAY"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "kp-t06-b",
+      "version": 1,
+      "title": "등급 코드·만 나이·번호 가리기",
+      "statement": "‘계산작업’ 시트의 회원 명단에서 다음 값을 함수로 구하십시오.",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "tests": [],
+      "solution": "F4: `=IF(LEFT(A4,1)=\"V\",\"VIP\",IF(LEFT(A4,1)=\"G\",\"골드\",\"실버\"))&\"(\"&MID(A4,3,2)&\"기)\"`\nG4: `=DATEDIF(D4,$C$13,\"Y\")&\"세\"`\nH4: `=REPLACE(E4,5,4,\"****\")`",
+      "steps": [],
+      "explain": "DATEDIF(시작일, 끝일, \"Y\")는 꽉 찬 햇수(만 나이)를 구해요. REPLACE(글자, 시작 위치, 글자 수, 새 글자)는 일부를 바꿔 넣어요.",
+      "kind": "xlsx",
+      "xlsx": {
+        "file": "kp-t06-b.xlsx",
+        "tasks": [
+          "등급[F4:F11]: 회원번호의 첫 글자가 \"V\"면 \"VIP\", \"G\"면 \"골드\", 그 밖은 \"실버\"를 표시하고, 회원번호의 3~4번째 글자를 붙여 \"VIP(23기)\"처럼 표시하시오. (IF, LEFT, MID 함수, & 연산자)",
+          "나이[G4:G11]: 생년월일부터 기준일[C13]까지의 만 나이를 구해 \"28세\"처럼 표시하시오. (DATEDIF 함수)",
+          "연락처[H4:H11]: 전화번호의 5번째 글자부터 4글자를 \"****\"로 바꿔 표시하시오. (REPLACE 함수)"
+        ],
+        "checks": [
+          {
+            "t": "value",
+            "label": "등급",
+            "points": 5,
+            "range": "F4:F11",
+            "expected": [
+              "골드(23기)",
+              "실버(23기)",
+              "골드(23기)",
+              "VIP(23기)",
+              "실버(23기)",
+              "골드(23기)",
+              "VIP(23기)",
+              "실버(23기)"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "IF·LEFT·MID 사용",
+            "points": 3,
+            "range": "F4:F11",
+            "funcs": [
+              "IF",
+              "LEFT",
+              "MID"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "만 나이",
+            "points": 4,
+            "range": "G4:G11",
+            "expected": [
+              "29세",
+              "25세",
+              "32세",
+              "37세",
+              "23세",
+              "27세",
+              "35세",
+              "27세"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "DATEDIF 사용",
+            "points": 2,
+            "range": "G4:G11",
+            "funcs": [
+              "DATEDIF"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "연락처",
+            "points": 4,
+            "range": "H4:H11",
+            "expected": [
+              "010-****-6789",
+              "010-****-7890",
+              "010-****-8901",
+              "010-****-9012",
+              "010-****-0123",
+              "010-****-1234",
+              "010-****-2345",
+              "010-****-3456"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "REPLACE 사용",
+            "points": 2,
+            "range": "H4:H11",
+            "funcs": [
+              "REPLACE"
+            ]
+          }
+        ]
+      },
+      "level": 1
+    }
+  ]
+}

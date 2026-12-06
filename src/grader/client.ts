@@ -37,6 +37,14 @@ export function dataPkgs(code: string, plot = false): string[] {
   return out;
 }
 export type RunResult = { kind: 'done'; out: RunOutput; ms: number } | { kind: 'timeout'; ms: number } | { kind: 'fail'; message: string };
+/** 컴활 실기 확인 결과 */
+export interface XlsxOutput {
+  results: { label: string; points: number; ok: boolean; msg: string }[];
+  score: number;
+  total: number;
+  error?: string;
+}
+export type XlsxRun = { kind: 'done'; out: XlsxOutput } | { kind: 'fail'; message: string };
 export type EngineStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 type Reply = { id: number; ok: boolean; result?: RunOutput; error?: string };
@@ -160,6 +168,36 @@ class PyRunner {
     }
     const payload = JSON.stringify(cases.map((c) => ({ dir: `/d2data/v${c.data ?? 0}`, expected: c.expected, ...(plot ? { plot: true } : {}) })));
     return this.exec({ type: 'runData', code, cases: payload, mode: problem.compare ?? 'float' }, timeoutMs, 'python');
+  }
+
+  /** 컴활 실기: 올린 엑셀 파일(바이트)을 워커에서 확인한다. 파일은 이 브라우저 밖으로 보내지 않는다 */
+  async checkXlsx(data: ArrayBuffer, checks: unknown[], timeoutMs = 90000): Promise<XlsxRun> {
+    try {
+      await this.ensurePy();
+    } catch (e) {
+      return { kind: 'fail', message: e instanceof Error ? e.message : String(e) };
+    }
+    if (!this.worker) return { kind: 'fail', message: '중단됨' };
+    this.set('loading');
+    const id = ++this.seq;
+    const reply = new Promise<{ id: number; ok: boolean; result?: unknown; error?: string }>((resolve) => this.pending.set(id, resolve as (r: Reply) => void));
+    this.worker.postMessage({ type: 'checkXlsx', id, base: BASE_URL, data, checks: JSON.stringify(checks) }, [data]);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<'timeout'>((r) => {
+      timer = setTimeout(() => r('timeout'), timeoutMs);
+    });
+    const r = await Promise.race([reply, timeout]);
+    clearTimeout(timer);
+    if (r === 'timeout') {
+      this.reset();
+      this.set('idle');
+      return { kind: 'fail', message: '파일을 확인하는 데 너무 오래 걸렸어요. 다시 올려 보세요.' };
+    }
+    if (this.worker) this.set('ready');
+    if (!r.ok || !r.result) return { kind: 'fail', message: r.error || '파일을 확인하지 못했어요.' };
+    const out = r.result as XlsxOutput;
+    if (out.error) return { kind: 'fail', message: out.error };
+    return { kind: 'done', out };
   }
 
   async run(code: string, func: string, cases: Case[], mode: CompareMode, timeoutMs = 4000, lang: Lang = 'python', spec?: CSpec): Promise<RunResult> {

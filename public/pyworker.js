@@ -10,6 +10,8 @@ let initPromise = null;
 let cPromise = null;
 let ns = null;
 let runDataFn = null;
+let xPromise = null;
+let checkXlsxFn = null;
 const loadedPkgs = new Set();
 const writtenFiles = new Set();
 
@@ -72,6 +74,28 @@ async function initData(base, info, pkgs, files) {
   runDataFn = runDataFn || ns.get('run_data');
 }
 
+/** 컴활 실기: openpyxl(wheel=zip)을 sys.path에, xlsxcheck.py를 모듈로 등록 */
+function initXlsx(base, info) {
+  if (xPromise) return xPromise;
+  xPromise = (async () => {
+    py.FS.mkdirTree('/saicerti');
+    const paths = [];
+    for (const w of info.xlsx || []) {
+      const buf = new Uint8Array(await (await fetch(base + 'pyodide/' + w)).arrayBuffer());
+      py.FS.writeFile('/saicerti/' + w, buf);
+      paths.push('/saicerti/' + w);
+    }
+    const src = await (await fetch(base + 'pyodide/xlsxcheck.py?v=' + encodeURIComponent(info.xlsxcheck || info.harness))).text();
+    py.FS.writeFile('/saicerti/xlsxcheck.py', src);
+    py.runPython('import sys\nfor p in ' + JSON.stringify(paths.concat(['/saicerti'])) + ':\n    p in sys.path or sys.path.insert(0, p)\nimport xlsxcheck');
+    checkXlsxFn = py.pyimport('xlsxcheck').check;
+  })();
+  xPromise.catch(() => {
+    xPromise = null;
+  });
+  return xPromise;
+}
+
 self.onmessage = async (e) => {
   const msg = e.data || {};
   try {
@@ -95,6 +119,25 @@ self.onmessage = async (e) => {
     } else if (msg.type === 'runData') {
       await init(msg.base);
       const out = runDataFn(String(msg.code), msg.cases, msg.mode || 'float', 6000, true);
+      self.postMessage({ id: msg.id, ok: true, result: JSON.parse(out) });
+    } else if (msg.type === 'checkXlsx') {
+      // 올린 파일은 이 워커의 메모리에서만 읽고 바로 지운다(서버로 보내지 않음)
+      const info = await init(msg.base);
+      await initXlsx(msg.base, info);
+      py.FS.writeFile('/tmp/upload.xlsx', new Uint8Array(msg.data));
+      let out;
+      try {
+        out = py.runPython("open('/tmp/upload.xlsx','rb').read()", { globals: ns });
+        const res = checkXlsxFn(out, String(msg.checks));
+        out.destroy && out.destroy();
+        out = res;
+      } finally {
+        try {
+          py.FS.unlink('/tmp/upload.xlsx');
+        } catch {
+          /* 이미 없음 */
+        }
+      }
       self.postMessage({ id: msg.id, ok: true, result: JSON.parse(out) });
     } else if (msg.type === 'initC') {
       const info = await init(msg.base);

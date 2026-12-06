@@ -19,6 +19,12 @@ const cinterp = existsSync(cinterpPath) ? readFileSync(cinterpPath) : Buffer.fro
 writeFileSync(join(out, 'cinterp.py'), cinterp);
 const wheel = readdirSync(join(root, 'src', 'grader', 'vendor')).find((f) => /^pycparser-.*\.whl$/.test(f));
 copyFileSync(join(root, 'src', 'grader', 'vendor', wheel), join(out, wheel));
+// 컴활 실기(엑셀 파일 올려 채점): openpyxl·et_xmlfile(MIT, 순수 파이썬 wheel)과 확인 스크립트
+const xlsxWheels = readdirSync(join(root, 'src', 'grader', 'vendor')).filter((f) => /^(openpyxl|et_xmlfile)-.*\.whl$/.test(f)).sort();
+for (const f of xlsxWheels) copyFileSync(join(root, 'src', 'grader', 'vendor', f), join(out, f));
+const xlsxcheck = readFileSync(join(root, 'src', 'grader', 'xlsxcheck.py'));
+writeFileSync(join(out, 'xlsxcheck.py'), xlsxcheck);
+const xhash = createHash('sha256').update(xlsxcheck).digest('hex').slice(0, 10);
 const version = JSON.parse(readFileSync(join(src, 'package.json'), 'utf8')).version;
 // Data 과정(d2): pandas·matplotlib·scipy·scikit-learn과 의존 패키지(wheel)도 같은 폴더에 직접 올린다.
 // .pyodide-pkgs/(저장소에 넣지 않음)에 없으면 Pyodide 공식 배포처에서 받아 pyodide-lock.json의 SHA-256으로 확인한다(빌드할 때만).
@@ -58,5 +64,5 @@ const dh = createHash('sha256');
 if (existsSync(dataDir)) for (const f of readdirSync(dataDir).sort()) dh.update(f).update(readFileSync(join(dataDir, f)));
 const dhash = dh.digest('hex').slice(0, 10);
 // 워커가 읽는 버전 정보(캐시 무효화용)
-writeFileSync(join(out, 'runtime.json'), JSON.stringify({ pyodide: version, harness: hash, cinterp: chash, pycparser: wheel, data: dhash }) + '\n');
+writeFileSync(join(out, 'runtime.json'), JSON.stringify({ pyodide: version, harness: hash, cinterp: chash, pycparser: wheel, data: dhash, xlsx: xlsxWheels, xlsxcheck: xhash }) + '\n');
 console.log(`✓ Pyodide ${version} + harness(${hash}) → public/pyodide/`);

@@ -1,0 +1,107 @@
+{
+  "course": "kp2",
+  "type": 15,
+  "typeTitle": "사용자 정의 함수",
+  "kind": "xlsx",
+  "area": "B2",
+  "skills": [
+    "Public Function",
+    "If … ElseIf … Else",
+    "Select Case",
+    "셀에서 사용자 정의 함수 쓰기"
+  ],
+  "intro": "VBA로 함수(Function)를 직접 만들어 셀에서 쓰는 계산작업이에요(1급만).",
+  "concept": {
+    "text": "개발 도구 → Visual Basic(Alt+F11) → 삽입 → 모듈에서 Public Function 함수이름(인수) … End Function으로 함수를 만들어요. 함수 안에서 함수이름 = 값 으로 결과를 돌려주고, 시트에서는 =함수이름(셀)처럼 써요. 파일은 .xlsm으로 저장해요.",
+    "table": {
+      "head": [
+        "VBA",
+        "뜻"
+      ],
+      "rows": [
+        [
+          "Public Function fn등급(점수)",
+          "함수 시작(인수: 점수)"
+        ],
+        [
+          "If 점수 >= 90 Then … ElseIf … Else … End If",
+          "조건에 따라 나누기"
+        ],
+        [
+          "fn등급 = \"A\"",
+          "결과 돌려주기"
+        ],
+        [
+          "End Function",
+          "함수 끝"
+        ]
+      ]
+    }
+  },
+  "problems": [
+    {
+      "id": "kp-t15-a",
+      "version": 1,
+      "title": "fn등급 함수 만들기",
+      "statement": "‘계산작업’ 시트의 성적 표에서 사용자 정의 함수로 등급을 구하십시오.",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "tests": [],
+      "solution": "Alt+F11 → 삽입 → 모듈 → 아래 코드 입력\n`Public Function fn등급(중간, 기말)` / `평균 = (중간 + 기말) / 2`\n`If 평균 >= 90 Then` `fn등급 = \"A\"` `ElseIf 평균 >= 80 Then` `fn등급 = \"B\"` `ElseIf 평균 >= 70 Then` `fn등급 = \"C\"` `Else` `fn등급 = \"D\"` `End If`\n`End Function` → 시트의 H4에 `=fn등급(D4,E4)` → H15까지 채우기 → .xlsm으로 저장",
+      "steps": [],
+      "explain": "사용자 정의 함수는 함수 이름에 값을 넣어 결과를 돌려줘요. 셀에서 쓰려면 일반 모듈에 Public Function으로 만들어야 해요.",
+      "kind": "xlsx",
+      "xlsx": {
+        "file": "kp-t15-a.xlsx",
+        "tasks": [
+          "사용자 정의 함수 ‘fn등급’을 만들어 등급[H4:H15]을 표시하시오.",
+          "‘fn등급’은 중간과 기말을 인수로 받아, 두 점수의 평균이 90 이상이면 \"A\", 80 이상이면 \"B\", 70 이상이면 \"C\", 그 밖에는 \"D\"를 돌려주시오.",
+          "If 문을 사용하고, 파일은 ‘Excel 매크로 사용 통합 문서(*.xlsm)’로 저장해 올리시오."
+        ],
+        "checks": [
+          {
+            "t": "macro",
+            "label": "매크로 파일(.xlsm)",
+            "points": 4
+          },
+          {
+            "t": "formula",
+            "label": "H4:H15에 fn등급 사용",
+            "points": 6,
+            "range": "H4:H15",
+            "funcs": [
+              "FN등급"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "등급 결과",
+            "points": 10,
+            "range": "H4:H15",
+            "expected": [
+              "B",
+              "B",
+              "C",
+              "B",
+              "D",
+              "C",
+              "B",
+              "A",
+              "C",
+              "C",
+              "D",
+              "B"
+            ]
+          }
+        ],
+        "macro": true
+      },
+      "level": 1
+    }
+  ],
+  "level": 1
+}

@@ -146,10 +146,10 @@ export function mergeState(a: CourseState | null | undefined, b: CourseState | n
   return out;
 }
 
-const PID = /^(pyb|pya|cb|ca|d2)-t\d{2}-([a-e]|adv[1-5])$/;
+const PID = /^(pyb|pya|cb|ca|d2|kw|kp)-t\d{2}-([a-j]|adv[1-5])$/;
 /** 모의고사 기록 키: 유형 t01~t10, Data 과정은 문항 q01~q30 */
 const MKEY = /^(t(0[1-9]|10)|q(0[1-9]|[12]\d|30))$/;
-const TKEY = /^t(0[1-9]|1\d|20)$/;
+const TKEY = /^t(0[1-9]|[12]\d|30)$/;
 /**
  * 과정별로 이보다 낮은 문제 version 기록은 버린다. Data 2급은 시험 20문항 유형으로 다시 만들면서(2026-11-28)
  * 같은 id가 다른 문제를 가리키게 되어, 예전 판(version 1) 기록이 새 문제에 붙지 않게 한다.

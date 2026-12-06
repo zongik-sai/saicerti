@@ -10,6 +10,7 @@ import { CodeView } from '../components/pyHighlight';
 import { ResultsView, type Shown } from '../components/Results';
 import { dataPkgs, py } from '../grader/client';
 import { ChoiceList, ConceptBox, D2Statement, DataResults, WhyList } from './d2Parts';
+import { XlsxPanel } from './xlsxParts';
 import { changedLines, engineText, fixBlockReason, StatementBody, useEngine } from './solveParts';
 import { clearDraft, readDraft, useCourseProgress, writeDraft } from '../features/progress/store';
 import type { ProbState } from '../features/progress/model';
@@ -64,6 +65,9 @@ export function ProblemPage({ course, type, problem, index, adv = false, learner
 
   const kind = kindOf(type, problem);
   const isChoice = kind === 'choice';
+  const isXlsx = kind === 'xlsx';
+  const unitL = meta.unitLabel === 'unit';
+  const tLabel = unitL ? `단원 ${type.type}` : `시험 ${type.type}번`;
   const next = nextProblem(course, type, index, adv);
   const tier = adv ? '심화' : '기본';
   // 기본 5문제를 모두 풀면 과정 화면에서 [심화]를 열 수 있다고 알려 준다
@@ -77,18 +81,19 @@ export function ProblemPage({ course, type, problem, index, adv = false, learner
   return (
     <div className="page" ref={topRef}>
       <div className="crumb">
-        <Link to="/">홈</Link> › <Link to={meta.path}>{meta.name}</Link> › {exam ? `시험 ${type.type}번. ${type.typeTitle} › 연습 ${index + 1}` : `유형 ${type.type}. ${type.typeTitle} › [${tier}] ${index + 1}`}
+        <Link to="/">홈</Link> › <Link to={meta.path}>{meta.name}</Link> › {exam ? `${tLabel}. ${type.typeTitle} › 연습 ${index + 1}` : `유형 ${type.type}. ${type.typeTitle} › [${tier}] ${index + 1}`}
       </div>
       <div className="solve">
         <section className="card statement" aria-label="문제">
           <div className="row" style={{ gap: '0.4rem' }}>
             {adv && <span className="badge adv">[심화] 선택</span>}
             <span className={`badge ${kind}`}>{KIND_LABEL[kind]}</span>
-            <span className="faint">{exam ? `시험 ${type.type}번 유형 · 연습 ${index + 1}/${type.problems.length}` : `유형 ${type.type} · ${tier} ${index + 1}/5`}</span>
+            <span className="faint">{exam ? `${tLabel}${unitL ? '' : ' 유형'} · 연습 ${index + 1}/${type.problems.length}` : `유형 ${type.type} · ${tier} ${index + 1}/5`}</span>
+            {problem.level === 1 && <span className="badge lv1">1급</span>}
             {ps?.solved && <span className="badge write">해결</span>}
           </div>
           <h1 style={{ marginTop: '0.4rem' }}>{problem.title}</h1>
-          {course.id === 'd2' ? <D2Statement problem={problem} kind={kind} /> : <StatementBody problem={problem} lang={type.lang ?? 'python'} />}
+          {exam ? <D2Statement problem={problem} kind={kind} /> : <StatementBody problem={problem} lang={type.lang ?? 'python'} />}
           {exam && type.concept && (
             <details className="concept-details" style={{ marginTop: '0.6rem' }}>
               <summary>개념 정리: {type.typeTitle}</summary>
@@ -110,7 +115,7 @@ export function ProblemPage({ course, type, problem, index, adv = false, learner
             );
             const codeTab = (
               <button key="code" role="tab" aria-selected={tab === 'code'} className={`panel-tab${ps?.solved ? ' done' : ''}`} onClick={() => setTab('code')}>
-                <span className="num">{ps?.solved ? '✓' : exam ? '✎' : '2'}</span> {isChoice ? '답 고르기' : '코드 풀이'}
+                <span className="num">{ps?.solved ? '✓' : exam ? '✎' : '2'}</span> {isChoice ? '답 고르기' : isXlsx ? '엑셀 작업' : '코드 풀이'}
                 <small>{ps?.solved ? '해결' : ''}</small>
               </button>
             );
@@ -146,8 +151,8 @@ export function ProblemPage({ course, type, problem, index, adv = false, learner
                 isLast={stepIdx === problem.steps.length - 1}
                 onNext={goNext}
                 startCode={problem.code}
-                kind={isChoice ? undefined : kind}
-                lastLabel={isChoice ? '답 고르러 가기 →' : exam ? '코드 풀이로 →' : undefined}
+                kind={isChoice || isXlsx ? undefined : kind}
+                lastLabel={isChoice ? '답 고르러 가기 →' : isXlsx ? '엑셀 작업으로 →' : exam ? '코드 풀이로 →' : undefined}
               />
               <div className="step-nav">
                 <button className="btn small ghost" onClick={() => setStepIdx(stepIdx - 1)} disabled={stepIdx === 0}>
@@ -155,7 +160,7 @@ export function ProblemPage({ course, type, problem, index, adv = false, learner
                 </button>
                 {!doneSteps.has(problem.steps[stepIdx].id) && (
                   <button className="btn small ghost" onClick={goNext}>
-                    {stepIdx >= problem.steps.length - 1 ? (isChoice ? '답 고르기 →' : '코드 풀이 보기 →') : '다음 단계 보기 →'}
+                    {stepIdx >= problem.steps.length - 1 ? (isChoice ? '답 고르기 →' : isXlsx ? '엑셀 작업 보기 →' : '코드 풀이 보기 →') : '다음 단계 보기 →'}
                   </button>
                 )}
               </div>
@@ -181,7 +186,9 @@ export function ProblemPage({ course, type, problem, index, adv = false, learner
                   에서 하나씩 생각해 볼 수 있어요.
                 </p>
               )}
-              {isChoice ? (
+              {isXlsx ? (
+                <XlsxPanel key={problem.id} problem={problem} ps={ps} update={update} nextPath={next ? `${meta.path}/${next}` : null} onNext={() => next && navigate(`${meta.path}/${next}`)} homePath={meta.path} />
+              ) : isChoice ? (
                 <ChoicePanel key={problem.id} problem={problem} ps={ps} update={update} nextPath={next ? `${meta.path}/${next}` : null} onNext={() => next && navigate(`${meta.path}/${next}`)} homePath={meta.path} advHint={advHint} />
               ) : (
               <CodePanel

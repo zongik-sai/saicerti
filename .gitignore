@@ -10,3 +10,4 @@ playwright-report
 public/pyodide
 __pycache__
 .pyodide-pkgs
+.kp-ref/
