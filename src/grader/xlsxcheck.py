@@ -83,9 +83,17 @@ def flat(v):
 # ---------------------------------------------------------------- 확인 종류
 
 def c_value(ctx, c):
-    """범위의 계산 결과(엑셀이 저장한 값). expected: 행 우선 목록(2차원도 됨)"""
+    """범위의 계산 결과(엑셀이 저장한 값). expected: 행 우선 목록(2차원도 됨), alts: 함께 인정할 다른 답(예: 조건 범위의 열 순서를 바꾼 것)"""
+    ok, msg = value_one(ctx, c, c['expected'])
+    for alt in c.get('alts', []) if not ok else []:
+        if value_one(ctx, c, alt)[0]:
+            return True, ''
+    return ok, msg
+
+
+def value_one(ctx, c, expected):
     ws = ctx.ws(c, values=True)
-    want = flat(c['expected'])
+    want = flat(expected)
     got_cells = cells(ws, c['range'])
     if len(got_cells) != len(want):
         return False, '확인할 칸 수가 맞지 않아요(문제 오류)'
