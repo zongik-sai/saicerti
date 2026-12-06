@@ -52,7 +52,34 @@
       "code": "",
       "tests": [],
       "solution": "I4: `=SUM(($C$4:$C$15=H4)*1)` 입력 후 Ctrl+Shift+Enter → I6까지 채우기\nJ4: `=SUM(($C$4:$C$15=H4)*$E$4:$E$15)` 입력 후 Ctrl+Shift+Enter → J6까지",
-      "steps": [],
+      "steps": [
+        {
+          "id": "s1",
+          "kind": "mcq",
+          "q": "배열 수식을 입력할 때 누르는 키는 무엇일까요?",
+          "options": [
+            "Ctrl+Shift+Enter",
+            "Ctrl+Enter",
+            "Alt+Enter",
+            "Shift+Enter"
+          ],
+          "answer": 0,
+          "explain": "Ctrl+Shift+Enter로 입력하면 수식이 { }로 묶여 배열 수식이 돼요. { }를 직접 입력하면 안 돼요."
+        },
+        {
+          "id": "s2",
+          "kind": "mcq",
+          "q": "배열 수식에서 ($C$4:$C$15=\"개발\")의 결과는 어떤 모양일까요?",
+          "options": [
+            "행마다 TRUE/FALSE(곱하면 1/0)인 배열",
+            "개발 부서의 인원수 하나",
+            "개발 부서의 기본급 합계",
+            "오류 값"
+          ],
+          "answer": 0,
+          "explain": "조건 비교는 행마다 TRUE·FALSE를 만들고, 곱셈을 하면 1·0으로 바뀌어요. 그래서 (조건)*값을 SUM하면 조건에 맞는 값만 더해져요."
+        }
+      ],
       "explain": "($C$4:$C$15=H4)는 부서가 같으면 1, 다르면 0인 배열이에요. 1을 곱해 더하면 인원, 기본급을 곱해 더하면 합계가 돼요.",
       "kind": "xlsx",
       "xlsx": {
@@ -131,7 +158,34 @@
       "code": "",
       "tests": [],
       "solution": "K4: `=MAX(($C$4:$C$15=H4)*$E$4:$E$15)` → Ctrl+Shift+Enter → K6까지\nL4: `=ROUND(AVERAGE(IF($C$4:$C$15=H4,$F$4:$F$15)),-3)` → Ctrl+Shift+Enter → L6까지",
-      "steps": [],
+      "steps": [
+        {
+          "id": "s1",
+          "kind": "mcq",
+          "q": "배열 수식을 입력할 때 누르는 키는 무엇일까요?",
+          "options": [
+            "Ctrl+Shift+Enter",
+            "Ctrl+Enter",
+            "Alt+Enter",
+            "Shift+Enter"
+          ],
+          "answer": 0,
+          "explain": "Ctrl+Shift+Enter로 입력하면 수식이 { }로 묶여 배열 수식이 돼요. { }를 직접 입력하면 안 돼요."
+        },
+        {
+          "id": "s2",
+          "kind": "mcq",
+          "q": "배열 수식에서 ($C$4:$C$15=\"개발\")의 결과는 어떤 모양일까요?",
+          "options": [
+            "행마다 TRUE/FALSE(곱하면 1/0)인 배열",
+            "개발 부서의 인원수 하나",
+            "개발 부서의 기본급 합계",
+            "오류 값"
+          ],
+          "answer": 0,
+          "explain": "조건 비교는 행마다 TRUE·FALSE를 만들고, 곱셈을 하면 1·0으로 바뀌어요. 그래서 (조건)*값을 SUM하면 조건에 맞는 값만 더해져요."
+        }
+      ],
       "explain": "평균은 (조건)*값으로 하면 0이 함께 평균에 들어가 틀려요. IF(조건, 값)으로 조건에 맞는 값만 남겨(나머지는 FALSE) AVERAGE해요.",
       "kind": "xlsx",
       "xlsx": {

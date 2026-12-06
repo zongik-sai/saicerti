@@ -52,7 +52,34 @@
       "code": "",
       "tests": [],
       "solution": "Alt+F11 → 삽입 → 모듈 → 아래 코드 입력\n`Public Function fn등급(중간, 기말)` / `평균 = (중간 + 기말) / 2`\n`If 평균 >= 90 Then` `fn등급 = \"A\"` `ElseIf 평균 >= 80 Then` `fn등급 = \"B\"` `ElseIf 평균 >= 70 Then` `fn등급 = \"C\"` `Else` `fn등급 = \"D\"` `End If`\n`End Function` → 시트의 H4에 `=fn등급(D4,E4)` → H15까지 채우기 → .xlsm으로 저장",
-      "steps": [],
+      "steps": [
+        {
+          "id": "s1",
+          "kind": "mcq",
+          "q": "사용자 정의 함수는 VBA 편집기의 어디에 만들까요?",
+          "options": [
+            "삽입 → 모듈(표준 모듈)",
+            "시트 코드 창",
+            "ThisWorkbook",
+            "사용자 정의 폼"
+          ],
+          "answer": 0,
+          "explain": "셀에서 쓰는 함수는 표준 모듈에 Public Function으로 만들어요."
+        },
+        {
+          "id": "s2",
+          "kind": "mcq",
+          "q": "Function 안에서 결과를 돌려주는 방법은 무엇일까요?",
+          "options": [
+            "함수 이름 = 값",
+            "Return 값",
+            "MsgBox 값",
+            "Range(\"A1\") = 값"
+          ],
+          "answer": 0,
+          "explain": "VBA 함수는 함수 이름에 값을 넣어 결과를 돌려줘요. 예: fn등급 = \"A\""
+        }
+      ],
       "explain": "사용자 정의 함수는 함수 이름에 값을 넣어 결과를 돌려줘요. 셀에서 쓰려면 일반 모듈에 Public Function으로 만들어야 해요.",
       "kind": "xlsx",
       "xlsx": {
