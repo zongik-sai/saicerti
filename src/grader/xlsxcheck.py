@@ -487,9 +487,11 @@ def c_chart(ctx, c):
             if (want is None and lp) or (want is not None and (not lp or lp.group(1) != want)):
                 msgs.append('범례 위치가 달라요')
                 continue
-        if c.get('dataLabels') and not re.search(r'<dLbls>.*?<showVal val="1"', plot, re.S):
-            msgs.append('데이터 레이블(값)이 없어요')
-            continue
+        if c.get('dataLabels'):
+            tag, word = ('showPercent', '백분율') if c['dataLabels'] == 'percent' else ('showVal', '값')
+            if not re.search(r'<dLbls>.*?<' + tag + r' val="1"', plot, re.S):
+                msgs.append(f'데이터 레이블({word})이 없어요')
+                continue
         if 'axisTitle' in c:
             ats = ' '.join(rich_text(m) for m in re.findall(r'<(?:valAx|catAx|dateAx)>.*?<title>(.*?)</title>', plot, re.S))
             if norm_text(c['axisTitle']) not in norm_text(ats):

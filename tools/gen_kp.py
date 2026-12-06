@@ -1440,6 +1440,33 @@ task(12, 'c', '꺾은선형 차트와 축 제목', '‘기타작업’ 시트의
      build=chart_sheet, solve=s_t12c, sheet='기타작업')
 
 
+def s_t12d(wb):
+    from openpyxl.chart import PieChart
+    from openpyxl.chart.label import DataLabelList
+    ws = wb.active
+    pie = PieChart()
+    pie.title = '서울 월별 판매 비율'
+    pie.add_data(Reference(ws, min_col=2, min_row=3, max_row=9), titles_from_data=True)
+    pie.set_categories(Reference(ws, min_col=1, min_row=4, max_row=9))
+    pie.dataLabels = DataLabelList()
+    pie.dataLabels.showPercent = True
+    pie.legend.position = 'r'
+    ws.add_chart(pie, 'F3')
+
+
+task(12, 'd', '원형 차트와 백분율 레이블', '‘기타작업’ 시트의 판매량 표로 다음 지시사항에 따라 차트를 만드십시오.',
+     ['월(A3:A9)과 서울(B3:B9) 데이터로 ‘2차원 원형’ 차트를 만들어 F3 셀 근처에 놓으시오.',
+      '차트 제목은 ‘서울 월별 판매 비율’로 지정하시오.',
+      '데이터 레이블은 ‘백분율’만 표시하고, 범례는 오른쪽에 표시하시오.'],
+     [C('chart', '원형 차트(서울 계열)', 6, kind='pieChart', series=1, refs=['B4:B9']),
+      C('chart', '차트 제목', 5, title='서울 월별 판매 비율'),
+      C('chart', '데이터 레이블 백분율', 5, dataLabels='percent'),
+      C('chart', '범례 오른쪽', 4, legend='r')],
+     'A3:B9 선택 → 삽입 → 원형 또는 도넛형 → 2차원 원형\n제목 입력 → 차트 요소(+) → 데이터 레이블 → 기타 옵션 → ‘백분율’만 체크(값 해제)\n차트 요소 → 범례 → 오른쪽',
+     '원형 차트는 계열 하나의 항목별 비율을 보여 줘요. 데이터 레이블 서식에서 값 대신 백분율을 고르면 전체에서 차지하는 비율이 표시돼요.',
+     build=chart_sheet, solve=s_t12d, sheet='기타작업')
+
+
 def macro_sheet_c(ws):
     title(ws, '지역별 월 판매량', 'A1')
     table(ws, 3, CHART_HEAD, CHART + [['평균', None, None, None]])
