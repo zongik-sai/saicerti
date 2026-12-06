@@ -199,6 +199,37 @@
       "explain": "파일 이름에는 \\ / : * ? \" < > | 아홉 글자를 쓸 수 없어요. 이 글자들은 경로·만능 문자 등 다른 뜻으로 쓰이기 때문이에요."
     },
     {
+      "id": "kw-t01-h",
+      "version": 1,
+      "title": "시작 메뉴 열기",
+      "statement": "Windows 11에서 **시작 메뉴**를 여는 키는 무엇입니까?",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "solution": "",
+      "tests": [],
+      "choice": {
+        "options": [
+          "■+E",
+          "Ctrl+Shift+Esc",
+          "■(Windows 로고 키)",
+          "Alt+F4"
+        ],
+        "why": [
+          "■+E는 파일 탐색기를 열어요.",
+          "Ctrl+Shift+Esc는 작업 관리자를 열어요.",
+          "■ 키(또는 Ctrl+Esc)로 시작 메뉴가 열려요(정답).",
+          "Alt+F4는 지금 창을 닫아요."
+        ],
+        "answer": 2
+      },
+      "steps": [],
+      "explain": "■ 키를 누르면 시작 메뉴가 열리고, 바로 글자를 입력해 앱·파일·설정을 검색할 수 있어요."
+    },
+    {
       "id": "kw-t01-d",
       "version": 1,
       "title": "끌어 놓기로 복사·이동",
