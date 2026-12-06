@@ -59,6 +59,19 @@ describe('컴활 공통 문제은행(선생님 요청 2026-12-06)', () => {
         }
   });
 
+  it('필기 모의고사 1회: 2급 40문항(공통), 1급은 데이터베이스 20문항을 더해 60문항', () => {
+    const m = JSON.parse(readFileSync(join(root, 'kw', 'mock', 'm1.json'), 'utf8')) as { items: { type: number; kind: string; problem: { id: string; level?: number; choice: { answer: number } } }[] };
+    expect(m.items).toHaveLength(60);
+    expect(m.items.filter((it) => it.problem.level !== 1)).toHaveLength(40);
+    expect(m.items.slice(0, 20).every((it) => it.type <= 7)).toBe(true);
+    expect(m.items.slice(20, 40).every((it) => it.type >= 8 && it.type <= 16)).toBe(true);
+    const bankIds = new Set(kw.flatMap((t) => t.problems.map((p) => p.id)));
+    expect(m.items.some((it) => bankIds.has(it.problem.id))).toBe(false);
+    const pos = [0, 0, 0, 0];
+    for (const it of m.items) pos[it.problem.choice.answer]++;
+    for (const n of pos) expect(n / 60).toBeLessThan(0.4);
+  });
+
   it('글 속 {{fig:ID}}는 그 문제의 그림을 가리킨다', () => {
     for (const t of kw)
       for (const p of t.problems) {

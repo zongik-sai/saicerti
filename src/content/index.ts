@@ -180,6 +180,9 @@ const mockLoaders: Record<CourseId, Record<string, () => Promise<TypeFile>>> = {
 /** Data 과정 모의고사: 시험지 순서대로 문항을 담은 파일(mN.json) */
 const mockFileLoaders: Partial<Record<CourseId, Record<string, () => Promise<MockFile>>>> = {
   d2: import.meta.glob<MockFile>('./d2/mock/m*.json', { import: 'default' }),
+  // 컴활 필기: 2급 40문항(1급은 같은 40문항 + 데이터베이스 20문항, level 1)
+  kw2: import.meta.glob<MockFile>('./kw/mock/m*.json', { import: 'default' }),
+  kw1: import.meta.glob<MockFile>('./kw/mock/m*.json', { import: 'default' }),
 };
 
 const advLoaders: Record<CourseId, Record<string, () => Promise<TypeFile>>> = {
@@ -266,7 +269,7 @@ export function loadCourse(id: CourseId): Promise<Course> {
         exam: meta.exam,
         blurb: meta.blurb,
         types: ts,
-        mocks: mockFiles.length ? buildMockFiles(mockFiles, ts) : buildMocks(mocks),
+        mocks: mockFiles.length ? buildMockFiles(mockFiles.map((f) => (meta.level === 2 && f && Array.isArray(f.items) ? { ...f, items: f.items.filter((it) => it.problem?.level !== 1) } : f)), ts) : buildMocks(mocks),
       };
     });
     cache.set(id, p);

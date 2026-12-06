@@ -97,11 +97,17 @@ export function MockPage({ course, set, learnerKey, remote }: Props) {
         <h1>모의고사 {set.n}회</h1>
         <div className="card" style={{ marginTop: '0.75rem' }}>
           <p>
-            <strong>{set.items.length}문항</strong> · {meta.exam} 원본 유형 그대로 · 중간 점검 없이 실전처럼 풀어요.
+            <strong>{set.items.length}문항</strong> · {meta.exam} {meta.unitLabel === 'unit' ? '· 과목 순서대로 객관식' : '원본 유형 그대로'} · 중간 점검 없이 실전처럼 풀어요.
           </p>
           <ul className="rich" style={{ paddingLeft: '1.2rem' }}>
-            <li>‘예시로 실행’으로 예시 결과는 바로 볼 수 있어요.</li>
-            <li>‘제출하기’를 누르면 숨은 테스트까지 채점해 두고, 결과는 시험을 끝낸 뒤 한꺼번에 보여 줘요. 여러 번 제출하면 마지막 제출로 채점해요.</li>
+            {meta.unitLabel === 'unit' ? (
+              <li>답을 고르고 ‘제출하기’를 누르면 기록해 두고, 맞았는지는 시험을 끝낸 뒤 한꺼번에 보여 줘요. 여러 번 제출하면 마지막 제출로 채점해요.</li>
+            ) : (
+              <>
+                <li>‘예시로 실행’으로 예시 결과는 바로 볼 수 있어요.</li>
+                <li>‘제출하기’를 누르면 숨은 테스트까지 채점해 두고, 결과는 시험을 끝낸 뒤 한꺼번에 보여 줘요. 여러 번 제출하면 마지막 제출로 채점해요.</li>
+              </>
+            )}
             <li>
               시간 제한은 없고 걸린 시간을 보여 줘요{meta.examMinutes ? `(실제 시험은 ${meta.examMinutes}분에 ${set.items.length}문제)` : ''}. 다 풀면 ‘시험 끝내기’를 눌러요.
             </li>
@@ -163,7 +169,7 @@ export function MockPage({ course, set, learnerKey, remote }: Props) {
             {ms.results[ik(item)] && <span className="badge">제출함</span>}
           </div>
           <h1 style={{ marginTop: '0.4rem' }}>{item.problem.title}</h1>
-          {course.id === 'd2' ? <D2Statement problem={item.problem} kind={kind} /> : <StatementBody problem={item.problem} lang={item.type.lang ?? 'python'} />}
+          {courseMeta(course.id)?.style === 'exam' ? <D2Statement problem={item.problem} kind={kind} /> : <StatementBody problem={item.problem} lang={item.type.lang ?? 'python'} />}
         </section>
         <section aria-label="풀이">
           {kind === 'choice' ? (
@@ -432,7 +438,7 @@ function MockResults({ course, set, ms, crumb, confirmRetry, setConfirmRetry, on
             </div>
           </div>
           <div>
-            <div className="faint">테스트 통과율(평균)</div>
+            <div className="faint">{meta.unitLabel === 'unit' ? '정답률' : '테스트 통과율(평균)'}</div>
             <div className="mock-big">
               {avg}
               <small>%</small>
@@ -444,7 +450,7 @@ function MockResults({ course, set, ms, crumb, confirmRetry, setConfirmRetry, on
           </div>
         </div>
         <p className="faint" style={{ margin: '0.6rem 0 0' }}>
-          문항마다 마지막 제출을 예시 + 숨은 테스트로 채점했어요. 연습용 결과이며 실제 시험 점수 계산과는 달라요.
+          {meta.unitLabel === 'unit' ? '문항마다 마지막 제출로 채점했어요.' : '문항마다 마지막 제출을 예시 + 숨은 테스트로 채점했어요.'} 연습용 결과이며 실제 시험 점수 계산과는 달라요.
         </p>
       </div>
       <div className="scroll-x card" style={{ padding: 0, marginTop: '0.75rem' }}>
@@ -452,7 +458,7 @@ function MockResults({ course, set, ms, crumb, confirmRetry, setConfirmRetry, on
           <thead>
             <tr>
               <th>번호</th>
-              <th>유형</th>
+              <th>{meta.unitLabel === 'unit' ? '단원' : '유형'}</th>
               <th>형식</th>
               <th>통과율</th>
               <th>결과</th>
@@ -494,7 +500,7 @@ function MockResults({ course, set, ms, crumb, confirmRetry, setConfirmRetry, on
             )}
             <p style={{ marginTop: '0.6rem' }}>
               <Link to={`${meta.path}/${it.type.problems[0]?.id ?? ''}`.replace(/\/$/, '')} className="btn small">
-                이 유형 연습 문제 풀기 →
+                {meta.unitLabel === 'unit' ? '이 단원' : '이 유형'} 연습 문제 풀기 →
               </Link>
             </p>
           </div>

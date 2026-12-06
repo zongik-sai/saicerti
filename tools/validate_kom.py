@@ -15,7 +15,35 @@ KINDS = {'value', 'formula', 'array', 'numfmt', 'font', 'fill', 'align', 'merge'
          'outline', 'chart', 'pivot', 'macro', 'scenario', 'datatable', 'page', 'cellprot', 'protect', 'autofilter', 'colwidth', 'rowheight', 'comment', 'hyperlink'}
 
 
+def check_mock(v, path, seen):
+    """컴활 필기 모의고사(kw/mock/mN.json): 2급 40문항(컴퓨터 일반 20 + 스프레드시트 20) + 1급 데이터베이스 20문항(level 1, 맨 뒤)"""
+    err = v.err
+    where = os.path.relpath(path, ROOT)
+    with open(path, encoding='utf-8') as fh:
+        m = json.load(fh)
+    items = m.get('items') or []
+    lv = [it['problem'].get('level') == 1 for it in items]
+    if len(items) != 60 or sum(lv) != 20 or any(lv[:40]):
+        err(where, '모의고사는 60문항(앞 40문항 2급·1급 공통, 뒤 20문항 1급 데이터베이스 level 1)')
+    for i, it in enumerate(items):
+        p = it.get('problem') or {}
+        w = f'{where} {p.get("id")}'
+        if p.get('id') != f'kw-m{m.get("mock")}-q{i + 1:02d}' or p.get('id') in seen:
+            err(w, 'id 형식·중복')
+        seen.add(p.get('id'))
+        if it.get('kind') != 'choice' or not (1 <= it.get('type', 0) <= 21):
+            err(w, 'kind choice, type 1~21')
+        ch = p.get('choice') or {}
+        if not (len(ch.get('options', [])) == 4 and len(set(ch['options'])) == 4 and isinstance(ch.get('answer'), int) and 0 <= ch['answer'] < 4 and len(ch.get('why', [])) == 4):
+            err(w, '보기 4개·정답·보기별 풀이')
+        if not isinstance(p.get('explain'), str) or len(p['explain']) < 15:
+            err(w, 'explain 필요')
+    return len(items)
+
+
 def check_file(v, path, seen, fill=False):
+    if re.search(r'[/\\]mock[/\\]', path):
+        return check_mock(v, path, seen)
     err = v.err
     bank = 'kw' if re.search(r'[/\\]kw[/\\]', path) else 'kp'
     where = os.path.relpath(path, ROOT)
