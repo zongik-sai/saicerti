@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { kindOf } from '../content/types';
 import { allProblems, COURSES, courseMeta, findProblem, loadCourse, typeKey, type CourseMeta } from '../content';
 import type { Course } from '../content/types';
 import { useAuth } from '../features/auth/AuthContext';
@@ -340,6 +341,10 @@ function ProblemRoute({ course, learnerKey, remote, preview }: RouteProps) {
         />
       );
     }
+  }
+  // 컴활 실기 엑셀 작업(파일 올려 채점, 2026-12-06)은 엑셀로 옮겨 가 작업하고 파일 선택 창을 열어야 하므로 집중 풀이(잠금)를 쓰지 않는다
+  if (kindOf(f.type, f.problem) === 'xlsx') {
+    return <ProblemPage key={f.problem.id} course={course} type={f.type} problem={f.problem} index={f.index} adv={f.adv} learnerKey={learnerKey} remote={remote} />;
   }
   // 유형 집중 풀이(선생님 요청 2026-11-28): 전체화면으로 풀고, 다른 창으로 가거나 전체화면을 나가면 잠긴다. 한 유형에서 3번 잠기면 그 유형 기록을 처음으로
   const typePids = [...f.type.problems, ...(f.type.adv?.problems ?? [])].map((p) => p.id);

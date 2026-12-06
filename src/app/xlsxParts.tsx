@@ -78,6 +78,7 @@ export function XlsxPanel({ problem, ps, update, nextPath, onNext, homePath }: P
         </li>
         <li>
           엑셀에서 아래 지시사항대로 작업하고 저장해요{x.macro ? <b> (매크로가 있으니 ‘Excel 매크로 사용 통합 문서(*.xlsm)’로 저장)</b> : ''}.
+          <div className="faint small">내려받은 파일이 ‘제한된 보기’로 열리면 위쪽 노란 줄의 [편집 사용]을 눌러야 고칠 수 있어요.</div>
         </li>
         <li>
           저장한 파일을 올려요. 파일은 <b>이 브라우저 안에서만</b> 확인하고 어디에도 보내지 않아요.

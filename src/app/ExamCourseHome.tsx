@@ -72,7 +72,7 @@ export function ExamCourseHome({ course, learnerKey, remote, preview = false }: 
         </p>
         )}
         <p className="faint" style={{ margin: '0.4rem 0 0' }}>
-          문제는 <b>전체화면 집중 풀이</b>로 풀어요. 푸는 중에 다른 창으로 가거나 전체화면을 나가면 잠기고, 한 {unit ? '단원' : '유형'}에서 <b>3번</b> 잠기면 그 {unit ? '단원' : '유형'} 기록이 처음으로 돌아가요.
+          {course.types.some((t) => t.kind === 'xlsx') && <>엑셀 작업은 엑셀로 옮겨 가 작업해야 해서 집중 풀이(잠금) 없이 풀어요. 그 밖의 </>}문제는 <b>전체화면 집중 풀이</b>로 풀어요. 푸는 중에 다른 창으로 가거나 전체화면을 나가면 잠기고, 한 {unit ? '단원' : '유형'}에서 <b>3번</b> 잠기면 그 {unit ? '단원' : '유형'} 기록이 처음으로 돌아가요.
         </p>
         {preview && (
           <p className="notice" style={{ margin: '0.5rem 0 0' }}>

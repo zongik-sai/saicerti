@@ -14,3 +14,4 @@
 - 확인 종류(`xlsx.checks[].t`): value(엑셀이 저장한 계산 결과) · formula(수식인지, funcs 모두/anyFuncs 하나 이상) · array(배열 수식) · numfmt · font · fill(표준 색 RGB) · align · merge · border · cf(조건부 서식: 범위·수식·서식) · dv · empty · sheet · name · formulaAny · outline · chart(kind·barDir·grouping·title·series·refs·legend·dataLabels·secondary·combo) · pivot(at·rows·cols·pages·data) · macro(.xlsm·단추·연결 매크로) · scenario · protect · autofilter · colwidth · rowheight · comment · hyperlink.
 - 2010 이후 함수는 파일 안에서 `_xlfn.` 접두사가 붙는다(모범 풀이에서 `_xlfn.RANK.EQ`처럼 쓴다).
 - 서버: saiedu `supabase/migrations/20261026000000_courses.sql`의 과목 목록에 kw2·kw1·kp2·kp1을 넣었다(SQL Editor에서 다시 실행해야 로그인 기록이 서버에 저장됨).
+- 집중 풀이: 엑셀 작업(kind xlsx) 문제는 엑셀로 옮겨 가 작업하고 파일 선택 창을 열어야 하므로 잠금 없이 푼다(App.tsx ProblemRoute). 필기·액세스 객관식은 다른 과정처럼 잠금(한 단원에서 3번 → 그 단원 초기화).
