@@ -260,35 +260,10 @@
       "figures": [
         {
           "id": "f1",
-          "kind": "table",
+          "kind": "code",
           "alt": "줄 번호를 붙인 VBA 코드",
           "caption": "VBA 코드",
-          "head": [
-            "줄",
-            "코드"
-          ],
-          "rows": [
-            [
-              1,
-              "Sub 채우기()"
-            ],
-            [
-              2,
-              "    For i = 1 To 5"
-            ],
-            [
-              3,
-              "        Cells(i, 1).Value = i * 2"
-            ],
-            [
-              4,
-              "    Next i"
-            ],
-            [
-              5,
-              "End Sub"
-            ]
-          ]
+          "code": "Sub 채우기()\n    For i = 1 To 5\n        Cells(i, 1).Value = i * 2\n    Next i\nEnd Sub"
         }
       ],
       "level": 1

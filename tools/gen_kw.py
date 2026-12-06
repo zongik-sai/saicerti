@@ -841,7 +841,7 @@ def to_figures(pid, stem):
         elif lines[0].startswith('```'):
             code = [l for l in lines[1:] if not l.startswith('```')]
             fid = f'f{len(figs) + 1}'
-            figs.append({'id': fid, 'kind': 'table', 'alt': '줄 번호를 붙인 VBA 코드', 'caption': 'VBA 코드', 'head': ['줄', '코드'], 'rows': [[i + 1, l.replace('    ', '\u00a0\u00a0\u00a0\u00a0')] for i, l in enumerate(code)]})
+            figs.append({'id': fid, 'kind': 'code', 'alt': '줄 번호를 붙인 VBA 코드', 'caption': 'VBA 코드', 'code': '\n'.join(code)})
             out.append('{{fig:' + fid + '}}')
         else:
             out.append(b)

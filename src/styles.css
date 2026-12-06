@@ -590,3 +590,6 @@ table.data.acc-table .acc-date, table.data.acc-table .acc-email { white-space: n
 .xlsx-results li.no > span:first-child { color: var(--bad); font-weight: 700; }
 .xlsx-answer { margin: 0.3rem 0 0.6rem; padding-left: 1.3rem; display: grid; gap: 0.2rem; }
 label.btn.disabled { opacity: 0.6; pointer-events: none; }
+
+.fig-code { margin: 0.4rem 0; padding: 0.6rem 0.8rem; background: var(--code-bg, #f6f4ef); border: 1px solid var(--line, #ddd); border-radius: 8px; font-size: 0.9rem; overflow-x: auto; white-space: pre; }
+.fig-code .no { display: inline-block; width: 1.6em; color: var(--faint, #999); user-select: none; }

@@ -14,6 +14,19 @@ export function FigureView({ fig }: { fig: Figure }) {
       {fig.kind === 'grid' && <Grid fig={fig} />}
       {fig.kind === 'table' && <TableFig fig={fig} />}
       {fig.kind === 'svg' && <SvgFig fig={fig} />}
+      {fig.kind === 'code' && (
+        <pre className="fig-code" aria-label={fig.alt}>
+          {fig.code.split('\n').map((l, i) => (
+            <span key={i} className="ln">
+              <span className="no" aria-hidden>
+                {i + 1}
+              </span>
+              {l}
+              {'\n'}
+            </span>
+          ))}
+        </pre>
+      )}
       {fig.caption && <figcaption>{fig.caption}</figcaption>}
     </figure>
   );

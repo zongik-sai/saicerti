@@ -38,7 +38,9 @@ export type Figure =
   | { id: string; kind: 'cells'; caption?: string; alt: string; index?: (string | number)[] | 'auto' | 'auto1'; values: (string | number)[]; highlight?: number[]; dim?: number[]; marks?: { at: number; label: string }[]; arrows?: { from: number; to: number; label?: string; both?: boolean }[]; groups?: { from: number; to: number; label: string }[] }
   | { id: string; kind: 'grid'; caption?: string; alt: string; rows: (string | number)[][]; rowLabels?: string[]; colLabels?: string[]; highlight?: [number, number][]; dim?: [number, number][] }
   | { id: string; kind: 'table'; caption?: string; alt: string; head: string[]; rows: (string | number)[][]; highlight?: number[] }
-  | { id: string; kind: 'svg'; caption?: string; alt: string; svg: string };
+  | { id: string; kind: 'svg'; caption?: string; alt: string; svg: string }
+  /** 줄 번호를 붙인 코드(컴활 VBA 등, 들여쓰기 그대로) */
+  | { id: string; kind: 'code'; caption?: string; alt: string; code: string };
 
 /** C 문제 채점 정보: 숨긴 길이 매개변수(예: arr_len = len(arr)), 배열 반환 길이 */
 export interface CSpec {
