@@ -110,8 +110,10 @@ def c_formula(ctx, c):
     for x in cells(ws, c['range']):
         v = x.value
         txt = v.text if hasattr(v, 'text') else v  # 배열 수식
+        if txt is None or txt == '':
+            return False, f'{addr(x)}이(가) 비어 있어요'
         if not (isinstance(txt, str) and txt.startswith('=')):
-            return False, f'{addr(x)}에 수식이 아니라 값이 들어 있어요'
+            return False, f'{addr(x)}에 수식이 아니라 값이 들어 있어요(값을 직접 입력하면 점수가 없어요)'
         used = set(f.replace('_XLFN.', '') for f in FUNC_RE.findall(txt.upper()))
         miss = [f for f in need if f not in used]
         if miss:
