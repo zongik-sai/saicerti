@@ -1677,6 +1677,22 @@ def place(opts, why, ans, k, seed):
     return [opts[i] for i in order], [why[i] for i in order], target
 
 
+def stabilize(path):
+    """같은 내용이면 같은 파일이 되게(저장소에 쓸데없는 변경이 생기지 않게): zip 시각·문서 속성 날짜를 고정한다."""
+    import re as _re
+    import zipfile
+    with zipfile.ZipFile(path) as z:
+        items = [(i.filename, z.read(i.filename)) for i in z.infolist()]
+    with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
+        for name, data in items:
+            if name == 'docProps/core.xml':
+                data = _re.sub(rb'(<dcterms:(created|modified)[^>]*>)[^<]*', rb'\g<1>2027-01-01T00:00:00Z', data)
+                data = data.replace(b'>openpyxl<', '>컴활 연습<'.encode())
+            zi = zipfile.ZipInfo(name, date_time=(2027, 1, 1, 0, 0, 0))
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(zi, data)
+
+
 def pid(t):
     return f"kp-t{t['n']:02d}-{t['letter']}"
 
@@ -1722,6 +1738,7 @@ def main():
         t['build'](ws)
         path = os.path.join(DATA, pid(t) + '.xlsx')
         wb.save(path)
+        stabilize(path)
         if t['solve']:
             wb2 = load_workbook(path)
             t['solve'](wb2)
