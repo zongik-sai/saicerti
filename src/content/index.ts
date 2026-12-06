@@ -183,6 +183,8 @@ const mockFileLoaders: Partial<Record<CourseId, Record<string, () => Promise<Moc
   // 컴활 필기: 2급 40문항(1급은 같은 40문항 + 데이터베이스 20문항, level 1)
   kw2: import.meta.glob<MockFile>('./kw/mock/m*.json', { import: 'default' }),
   kw1: import.meta.glob<MockFile>('./kw/mock/m*.json', { import: 'default' }),
+  // 컴활 2급 실기: 한 파일(100점)을 올려 채점
+  kp2: import.meta.glob<MockFile>('./kp/mock/m*.json', { import: 'default' }),
 };
 
 const advLoaders: Record<CourseId, Record<string, () => Promise<TypeFile>>> = {
@@ -219,7 +221,7 @@ export function buildMockFiles(files: MockFile[], types: TypeFile[]): MockSet[] 
       n: f.mock,
       key: `m${f.mock}`,
       items: f.items.map((it, i) => {
-        const type = types.find((t) => t.type === it.type) ?? { course: f.course, type: it.type, typeTitle: `유형 ${it.type}`, kind: it.kind, skills: [], intro: '', problems: [] };
+        const type = types.find((t) => t.type === it.type) ?? { course: f.course, type: it.type, typeTitle: it.typeTitle ?? `유형 ${it.type}`, kind: it.kind, skills: [], intro: '', problems: [] };
         return { type, problem: normalizeProblem(it.problem), key: `q${String(i + 1).padStart(2, '0')}`, kind: it.kind };
       }),
     }));

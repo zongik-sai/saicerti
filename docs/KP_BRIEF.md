@@ -15,4 +15,4 @@
 - 2010 이후 함수는 파일 안에서 `_xlfn.` 접두사가 붙는다(모범 풀이에서 `_xlfn.RANK.EQ`처럼 쓴다).
 - 서버: saiedu `supabase/migrations/20261026000000_courses.sql`의 과목 목록에 kw2·kw1·kp2·kp1을 넣었다(SQL Editor에서 다시 실행해야 로그인 기록이 서버에 저장됨).
 - 집중 풀이: 엑셀 작업(kind xlsx) 문제는 엑셀로 옮겨 가 작업하고 파일 선택 창을 열어야 하므로 잠금 없이 푼다(App.tsx ProblemRoute). 필기·액세스 객관식은 다른 과정처럼 잠금(한 단원에서 3번 → 그 단원 초기화).
-- 필기 모의고사: `src/content/kw/mock/m1.json`(`tools/gen_kw_mock.py`) — 앞 40문항은 2급·1급 공통, 뒤 20문항은 1급 데이터베이스(level 1, 2급 과정에서는 뺌). 문항 키 q01~q60. 실기 모의고사는 아직 없음.
+- 필기 모의고사: `src/content/kw/mock/m1.json`(`tools/gen_kw_mock.py`) — 앞 40문항은 2급·1급 공통, 뒤 20문항은 1급 데이터베이스(level 1, 2급 과정에서는 뺌). 문항 키 q01~q60. 2급 실기 모의고사 `src/content/kp/mock/m1.json` + `public/data/kp/kp-m1.xlsx`(`tools/gen_kp_mock.py`, 한 파일 100점, 모의고사 화면에서 올려 제출). 1급 실기 모의고사는 아직 없음. `tools/gen_kp.py`는 kp-m*.xlsx를 지우지 않는다.

@@ -12,6 +12,7 @@ import { dataPkgs, py, type RunResult } from '../grader/client';
 import { readDraft, useCourseProgress, writeDraft } from '../features/progress/store';
 import type { MockResult, MockState } from '../features/progress/model';
 import { changedLines, engineText, fixBlockReason, StatementBody, useEngine } from './solveParts';
+import { AnswerText, MockXlsxPanel } from './xlsxParts';
 
 const CodeEditor = lazy(() => import('../components/CodeEditor').then((m) => ({ default: m.CodeEditor })));
 
@@ -97,10 +98,12 @@ export function MockPage({ course, set, learnerKey, remote }: Props) {
         <h1>모의고사 {set.n}회</h1>
         <div className="card" style={{ marginTop: '0.75rem' }}>
           <p>
-            <strong>{set.items.length}문항</strong> · {meta.exam} {meta.unitLabel === 'unit' ? '· 과목 순서대로 객관식' : '원본 유형 그대로'} · 중간 점검 없이 실전처럼 풀어요.
+            <strong>{set.items.length}문항</strong> · {meta.exam} {set.items.some((it) => ikind(it) === 'xlsx') ? '· 한 파일에 기본·계산·분석·기타작업(100점)' : meta.unitLabel === 'unit' ? '· 과목 순서대로 객관식' : '원본 유형 그대로'} · 중간 점검 없이 실전처럼 풀어요.
           </p>
           <ul className="rich" style={{ paddingLeft: '1.2rem' }}>
-            {meta.unitLabel === 'unit' ? (
+            {set.items.some((it) => ikind(it) === 'xlsx') ? (
+              <li>모의고사 파일을 받아 엑셀에서 작업하고 저장한 파일을 올려요. 점수는 시험을 끝낸 뒤 보여 주고, 여러 번 올리면 마지막 파일로 채점해요. 파일은 이 브라우저 안에서만 확인해요.</li>
+            ) : meta.unitLabel === 'unit' ? (
               <li>답을 고르고 ‘제출하기’를 누르면 기록해 두고, 맞았는지는 시험을 끝낸 뒤 한꺼번에 보여 줘요. 여러 번 제출하면 마지막 제출로 채점해요.</li>
             ) : (
               <>
@@ -172,7 +175,15 @@ export function MockPage({ course, set, learnerKey, remote }: Props) {
           {courseMeta(course.id)?.style === 'exam' ? <D2Statement problem={item.problem} kind={kind} /> : <StatementBody problem={item.problem} lang={item.type.lang ?? 'python'} />}
         </section>
         <section aria-label="풀이">
-          {kind === 'choice' ? (
+          {kind === 'xlsx' ? (
+            <MockXlsxPanel
+              key={`${item.problem.id}:${ms.round}`}
+              problem={item.problem}
+              submittedTimes={ms.results[ik(item)]?.tries ?? 0}
+              onSubmit={(r) => record(ik(item), r)}
+              onNext={idx < set.items.length - 1 ? () => setIdx(idx + 1) : null}
+            />
+          ) : kind === 'choice' ? (
             <MockChoicePanel
               key={`${item.problem.id}:${ms.round}`}
               item={item}
@@ -492,6 +503,19 @@ function MockResults({ course, set, ms, crumb, confirmRetry, setConfirmRetry, on
             <p>{inline(it.problem.explain)}</p>
             {ikind(it) === 'choice' ? (
               <WhyList problem={it.problem} />
+            ) : ikind(it) === 'xlsx' ? (
+              <>
+                <h3 style={{ marginTop: '0.6rem' }}>풀이</h3>
+                <AnswerText text={it.problem.solution} />
+                <h3 style={{ marginTop: '0.6rem' }}>채점 항목</h3>
+                <ul className="rich" style={{ paddingLeft: '1.2rem' }}>
+                  {(it.problem.xlsx?.checks ?? []).map((c, j) => (
+                    <li key={j}>
+                      {c.label} <span className="faint">({c.points}점)</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
             ) : (
               <>
                 <h3 style={{ marginTop: '0.6rem' }}>모범 답안</h3>

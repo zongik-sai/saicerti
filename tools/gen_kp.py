@@ -1827,7 +1827,7 @@ def main():
     for d in (OUT, DATA):
         os.makedirs(d, exist_ok=True)
         for f in os.listdir(d):
-            if f.endswith(('.json', '.xlsx')):
+            if f.endswith(('.json', '.xlsx')) and not f.startswith('kp-m'):  # 모의고사 파일(kp-mN)은 tools/gen_kp_mock.py가 만든다
                 os.remove(os.path.join(d, f))
     shutil.rmtree(REF, ignore_errors=True)
     os.makedirs(os.path.join(REF, 'calc'), exist_ok=True)

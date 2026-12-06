@@ -181,7 +181,7 @@ export function XlsxPanel({ problem, ps, update, nextPath, onNext, homePath }: P
 }
 
 /** 풀이(작업 순서·수식). 줄마다 한 단계 */
-function AnswerText({ text }: { text: string }) {
+export function AnswerText({ text }: { text: string }) {
   return (
     <ol className="xlsx-answer">
       {text
@@ -191,5 +191,88 @@ function AnswerText({ text }: { text: string }) {
           <li key={i}>{inline(l)}</li>
         ))}
     </ol>
+  );
+}
+
+/** 모의고사의 엑셀 작업: 올리면 점수만 기록하고(100점 환산) 어떤 항목이 틀렸는지는 시험을 끝낸 뒤 해설에서 확인 */
+export function MockXlsxPanel({ problem, submittedTimes, onSubmit, onNext }: { problem: Problem; submittedTimes: number; onSubmit: (r: { score: number; solved: boolean }) => void; onNext: (() => void) | null }) {
+  const x = problem.xlsx!;
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const onFile = async (f: File | undefined) => {
+    if (!f) return;
+    setErr(null);
+    setNote(null);
+    if (!/\.(xlsx|xlsm)$/i.test(f.name)) {
+      setErr('엑셀 파일(.xlsx 또는 .xlsm)만 올릴 수 있어요.');
+      return;
+    }
+    if (f.size > MAX_BYTES) {
+      setErr('파일이 너무 커요(8MB 이하).');
+      return;
+    }
+    setBusy(true);
+    try {
+      const r = await py().checkXlsx(await f.arrayBuffer(), x.checks);
+      if (r.kind === 'fail') {
+        setErr(r.message);
+        return;
+      }
+      const score = r.out.total ? Math.round((r.out.score / r.out.total) * 100) : 0;
+      onSubmit({ score, solved: r.out.score === r.out.total });
+      setNote(`제출했어요(${submittedTimes + 1}번째, ${f.name}). 점수는 시험을 끝내면 보여요. 다시 올리면 마지막 파일로 채점해요.`);
+    } finally {
+      setBusy(false);
+      if (input.current) input.current.value = '';
+    }
+  };
+  return (
+    <div className="card">
+      <div className="code-head">
+        <span className="badge xlsx">{KIND_LABEL.xlsx}</span>
+        <span className="task">{KIND_TASK.xlsx}</span>
+      </div>
+      <ol className="xlsx-steps">
+        <li>
+          <a className="btn small" href={`${BASE_URL}data/kp/${x.file}`} download={x.file}>
+            ⬇ 모의고사 파일 받기 ({x.file})
+          </a>
+        </li>
+        <li>시트마다 지시사항대로 작업하고 저장해요(‘제한된 보기’면 [편집 사용]).</li>
+        <li>
+          <label className={`btn primary${busy ? ' disabled' : ''}`}>
+            {busy ? '확인하는 중…' : '📤 작업한 파일 올려 제출'}
+            <input ref={input} type="file" accept=".xlsx,.xlsm" hidden disabled={busy} onChange={(e) => void onFile(e.target.files?.[0])} />
+          </label>
+        </li>
+      </ol>
+      <div className="sec">
+        <h3>지시사항(100점)</h3>
+        <ol className="xlsx-tasks">
+          {x.tasks.map((t, i) => (
+            <li key={i}>{inline(t)}</li>
+          ))}
+        </ol>
+      </div>
+      {err && (
+        <p className="notice warn" role="alert">
+          {err}
+        </p>
+      )}
+      {note && (
+        <div className="notice ok" role="status">
+          {note}
+          {onNext && (
+            <div style={{ marginTop: '0.4rem' }}>
+              <button className="btn small primary" onClick={onNext}>
+                다음 문항 →
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

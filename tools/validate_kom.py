@@ -41,7 +41,31 @@ def check_mock(v, path, seen):
     return len(items)
 
 
+def check_kp_mock(v, path, seen):
+    """컴활 2급 실기 모의고사: 한 파일(100점) 엑셀 작업 1문항. 만점 확인은 tools/gen_kp_mock.py가 만들 때 한다"""
+    err = v.err
+    where = os.path.relpath(path, ROOT)
+    with open(path, encoding='utf-8') as fh:
+        m = json.load(fh)
+    items = m.get('items') or []
+    for it in items:
+        p = it.get('problem') or {}
+        x = p.get('xlsx') or {}
+        if p.get('id') in seen:
+            err(where, 'id 중복')
+        seen.add(p.get('id'))
+        if it.get('kind') != 'xlsx' or not os.path.isfile(os.path.join(ROOT, 'public', 'data', 'kp', x.get('file', ''))):
+            err(where, '엑셀 작업·연습 파일')
+        if sum(c.get('points', 0) for c in x.get('checks', [])) != 100:
+            err(where, '배점 합계 100')
+        if any(c.get('t') not in KINDS or (c.get('t') == 'value' and c.get('expected') in (None, 'auto')) for c in x.get('checks', [])):
+            err(where, '확인 항목 종류·기댓값')
+    return len(items)
+
+
 def check_file(v, path, seen, fill=False):
+    if re.search(r'[/\\]kp[/\\]mock[/\\]', path):
+        return check_kp_mock(v, path, seen)
     if re.search(r'[/\\]mock[/\\]', path):
         return check_mock(v, path, seen)
     err = v.err

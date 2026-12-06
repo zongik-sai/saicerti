@@ -88,7 +88,9 @@ export function MockSection({ course, state, ids, preview }: { course: Course; s
     <>
       <h2 style={{ marginTop: '1.6rem' }}>모의고사</h2>
       <p className="faint" style={{ marginTop: 0 }}>
-        {meta.unitLabel === 'unit'
+        {course.mocks[0]?.items.some((it) => it.problem.kind === 'xlsx')
+          ? '실제 실기 시험처럼 한 파일에 기본작업·계산작업·분석작업·기타작업(100점) · 파일을 올려 채점 · 점수는 시험을 끝낸 뒤 공개'
+          : meta.unitLabel === 'unit'
           ? `실제 시험과 같은 문항 수(${course.mocks[0]?.items.length ?? 0}문항) · 과목 순서대로 · 연습 문제와 겹치지 않게 새로 쓴 문항 · 결과는 시험을 끝낸 뒤 공개`
           : course.id === 'd2'
           ? `원본 기출 ${course.mocks[0]?.items.length ?? 20}문항과 같은 구성(객관식 이론 + pandas 코드) · 데이터는 같은 열 구조로 새로 만든 연습용 · 중간 점검 없이 실전처럼 · 결과는 시험을 끝낸 뒤 공개`

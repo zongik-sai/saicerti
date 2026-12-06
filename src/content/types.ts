@@ -155,7 +155,7 @@ export interface MockItem {
 export interface MockFile {
   course: CourseId;
   mock: number;
-  items: { type: number; kind: ProblemKind; problem: Problem }[];
+  items: { type: number; kind: ProblemKind; problem: Problem; /** 단원에 속하지 않는 문항(컴활 실기 종합)의 표시 이름 */ typeTitle?: string }[];
 }
 export interface MockSet {
   n: number;
