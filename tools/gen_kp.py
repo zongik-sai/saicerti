@@ -44,10 +44,10 @@ def unit(n, area, title, intro, skills, concept, table, level=None, kind='xlsx')
     UNITS[n] = dict(n=n, area=area, title=title, intro=intro, skills=skills, concept=concept, table=table, level=level, kind=kind, probs=[])
 
 
-def task(n, letter, title, statement, tasks, checks, solution, explain, build=None, solve=None, lv=None, macro=False, noref=False, sheet=None, choice=None, refskip=()):
+def task(n, letter, title, statement, tasks, checks, solution, explain, build=None, solve=None, lv=None, macro=False, noref=False, sheet=None, choice=None, refskip=(), lo_pivot=None):
     """refskip: 모범 풀이(openpyxl)로는 만들 수 없는 확인 종류(예: 데이터 표) — 만점 확인에서 뺀다(미검증)"""
     TASKS.append(dict(n=n, letter=letter, title=title, statement=statement, tasks=tasks, checks=checks, solution=solution, explain=explain,
-                      build=build, solve=solve, lv=lv, macro=macro, noref=noref, sheet=sheet, choice=choice, refskip=list(refskip)))
+                      build=build, solve=solve, lv=lv, macro=macro, noref=noref, sheet=sheet, choice=choice, refskip=list(refskip), lo_pivot=lo_pivot))
 
 
 def C(t, label, points, **kw):
@@ -771,7 +771,7 @@ task(10, 'a', '지점×분기 매출 합계', '‘분석작업’ 시트의 판�
       C('pivot', '값 ‘매출’ 합계', 7, sheet='분석작업', data=[['매출', 'sum']])],
      'A3:F15 안 셀 선택 → 삽입 → 피벗 테이블 → ‘기존 워크시트’, 위치 H3\n지점 → 행, 분기 → 열, 매출 → 값(합계)',
      '피벗 테이블은 원본을 바꾸지 않고 요약표만 새로 만들어요. 원본을 고치면 [새로 고침]을 눌러 반영해요.',
-     build=piv_sheet, sheet='분석작업', noref=True)
+     build=piv_sheet, sheet='분석작업', lo_pivot=['지점', '분기', '매출:sum', 'H3'])
 
 task(10, 'b', '필터와 두 값 필드', '‘분석작업’ 시트의 판매 자료로 다음 지시사항에 따라 피벗 테이블을 만드십시오.',
      ['원본 데이터는 A3:F15 영역을 사용하고, 피벗 테이블 보고서는 같은 시트의 H3 셀에서 시작하시오.',
@@ -782,7 +782,7 @@ task(10, 'b', '필터와 두 값 필드', '‘분석작업’ 시트의 판매 �
       C('pivot', '값 ‘판매량’ 평균, ‘매출’ 합계', 8, sheet='분석작업', data=[['판매량', 'average'], ['매출', 'sum']])],
      '삽입 → 피벗 테이블 → 기존 워크시트 H3\n담당 → 필터, 제품 → 행, 판매량·매출 → 값\n값의 ‘합계 : 판매량’ → 값 필드 설정 → 평균',
      '필터 필드가 있으면 H3에 필터가 놓이고 표 본문은 두 줄 아래에서 시작해요. 값 필드가 두 개면 열에 ‘Σ 값’이 생겨요.',
-     build=piv_sheet, sheet='분석작업', noref=True, lv=1)
+     build=piv_sheet, sheet='분석작업', lo_pivot=['제품', '', '판매량:average;매출:sum', 'H3', '담당'], lv=1)
 
 unit(11, 'B3', '목표값 찾기·시나리오', '수식의 결과를 원하는 값으로 만드는 입력값을 찾거나(목표값 찾기), 여러 입력값 묶음의 결과를 비교하는(시나리오) 분석작업이에요.',
      ['목표값 찾기', '시나리오 추가', '시나리오 요약 보고서', '이름 정의'],
@@ -1390,7 +1390,7 @@ task(10, 'c', '제품×지점 판매량', '‘분석작업’ 시트의 판매 �
       C('pivot', '값 ‘판매량’ 합계', 7, sheet='분석작업', data=[['판매량', 'sum']])],
      '삽입 → 피벗 테이블 → 기존 워크시트 H5\n제품 → 행, 지점 → 열, 판매량 → 값(합계)',
      '행과 열에 어떤 필드를 놓느냐에 따라 같은 자료를 다른 모양으로 요약할 수 있어요.',
-     build=piv_sheet, sheet='분석작업', noref=True)
+     build=piv_sheet, sheet='분석작업', lo_pivot=['제품', '지점', '판매량:sum', 'H5'])
 
 
 def table_sheet(ws):
@@ -1523,6 +1523,8 @@ def main():
             wb2 = load_workbook(path)
             t['solve'](wb2)
             wb2.save(os.path.join(REF, pid(t) + '.xlsx'))
+        if t['lo_pivot']:
+            subprocess.run(['python3', os.path.join(ROOT, 'tools', 'lo_pivot.py'), path, os.path.join(REF, pid(t) + '.pivot.xlsx')] + t['lo_pivot'], check=True, capture_output=True, timeout=180)
     refs = [os.path.join(REF, pid(t) + '.xlsx') for t in xl if t['solve']]
     subprocess.run(['soffice', '--headless', '--calc', '--convert-to', 'xlsx', '--outdir', os.path.join(REF, 'calc')] + refs, check=True, capture_output=True, timeout=600)
     jobs = []
@@ -1531,6 +1533,8 @@ def main():
             t['checks'] = fill_auto(t['checks'], os.path.join(REF, 'calc', pid(t) + '.xlsx'))
             jobs.append(dict(checks=t['checks'], file=os.path.join(REF, pid(t) + '.xlsx'), values=os.path.join(REF, 'calc', pid(t) + '.xlsx'), want='full', id=pid(t),
                              skip=[c['label'] for c in t['checks'] if c['t'] in t['refskip']]))
+        if t['lo_pivot']:
+            jobs.append(dict(checks=t['checks'], file=os.path.join(REF, pid(t) + '.pivot.xlsx'), want='full', id=pid(t) + '(LibreOffice 피벗)'))
         assert all(c.get('expected') != 'auto' for c in t['checks']), pid(t)
         jobs.append(dict(checks=t['checks'], file=os.path.join(DATA, pid(t) + '.xlsx'), want='notfull', id=pid(t)))
     jp = os.path.join(REF, 'jobs.json')
@@ -1586,7 +1590,7 @@ def main():
         with open(os.path.join(OUT, f't{n:02d}.json'), 'w', encoding='utf-8') as fh:
             json.dump(tf, fh, ensure_ascii=False, indent=2, default=str)
             fh.write('\n')
-    noref = [pid(t) for t in xl if not t['solve']] + [pid(t) + '(' + ','.join(t['refskip']) + ')' for t in xl if t['refskip']]
+    noref = [pid(t) for t in xl if not t['solve'] and not t['lo_pivot']] + [pid(t) + '(' + ','.join(t['refskip']) + ')' for t in xl if t['refskip']]
     print(f'✓ 컴활 실기 단원 {len(UNITS)}개 · 2급 {n2}문제 · 1급 {n1}문제(엑셀 작업 {len(xl)}개) → src/content/kp/, public/data/kp/')
     print(f'  모범 풀이로 만점 확인 {len(xl) - len(noref)}개 · 모범 풀이 없이(연습 파일이 만점 아님만 확인) {len(noref)}개: {", ".join(noref)}')
     if bad:

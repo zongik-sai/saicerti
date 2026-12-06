@@ -82,6 +82,8 @@ export function MockSection({ course, state, ids, preview }: { course: Course; s
   const t = { solved };
   const prog = { state };
   const word = meta.style === 'exam' ? '연습' : '기본';
+  // 모의고사가 아직 없는 과정(컴활 테스트 판 등)
+  if (!course.mocks.length) return null;
   return (
     <>
       <h2 style={{ marginTop: '1.6rem' }}>모의고사</h2>
