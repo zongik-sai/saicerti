@@ -44,9 +44,10 @@ def unit(n, area, title, intro, skills, concept, table, level=None, kind='xlsx')
     UNITS[n] = dict(n=n, area=area, title=title, intro=intro, skills=skills, concept=concept, table=table, level=level, kind=kind, probs=[])
 
 
-def task(n, letter, title, statement, tasks, checks, solution, explain, build=None, solve=None, lv=None, macro=False, noref=False, sheet=None, choice=None):
+def task(n, letter, title, statement, tasks, checks, solution, explain, build=None, solve=None, lv=None, macro=False, noref=False, sheet=None, choice=None, refskip=()):
+    """refskip: 모범 풀이(openpyxl)로는 만들 수 없는 확인 종류(예: 데이터 표) — 만점 확인에서 뺀다(미검증)"""
     TASKS.append(dict(n=n, letter=letter, title=title, statement=statement, tasks=tasks, checks=checks, solution=solution, explain=explain,
-                      build=build, solve=solve, lv=lv, macro=macro, noref=noref, sheet=sheet, choice=choice))
+                      build=build, solve=solve, lv=lv, macro=macro, noref=noref, sheet=sheet, choice=choice, refskip=list(refskip)))
 
 
 def C(t, label, points, **kw):
@@ -1052,6 +1053,414 @@ for n, letter, ttl, stem, opts, ans, why, expl in DBQ:
     task(n, letter, ttl, stem, [], [], '', expl, lv=1, choice=dict(options=opts, answer=ans, why=why))
 
 
+
+# ───────────────────────────── 2급 연습 더하기(2차) ─────────────────────────────
+from openpyxl.worksheet.datavalidation import DataValidation  # noqa: E402
+
+LGREEN, RED = '92D050', 'FF0000'
+
+
+def s_t01c(wb):
+    ws = wb.active
+    ws['A1'].font = Font(name='굴림', size=18, underline='double')
+    for row in ws['C4:C11']:
+        for c in row:
+            c.alignment = Alignment(horizontal='center')
+    for row in ws['D4:D11']:
+        for c in row:
+            c.number_format = 'yyyy"년" m"월" d"일"'
+    for row in ws['E4:E11']:
+        for c in row:
+            c.number_format = '0"개"'
+    ws.row_dimensions[3].height = 24
+
+
+task(1, 'c', '글꼴·날짜 형식·행 높이', '‘기본작업’ 시트의 재고 현황 표를 다음 지시사항에 따라 꾸미십시오.',
+     ['A1 셀의 글꼴을 ‘굴림’, 크기 18, 밑줄 ‘이중 밑줄’로 지정하시오.',
+      'C4:C11 영역은 가로 가운데 맞춤으로 지정하시오.',
+      'D4:D11 영역에 사용자 지정 표시 형식으로 날짜를 표시하시오. [표시 예: 2027-03-02 → 2027년 3월 2일]',
+      'E4:E11 영역에 사용자 지정 표시 형식으로 숫자 뒤에 "개"를 표시하시오. [표시 예: 35 → 35개]',
+      '3행의 높이를 24로 지정하시오.'],
+     [C('font', 'A1 굴림·18·이중 밑줄', 5, range='A1', name='굴림', size=18, underline='double'),
+      C('align', 'C4:C11 가운데 맞춤', 3, range='C4:C11', horizontal='center'),
+      C('numfmt', 'D4:D11 yyyy"년" m"월" d"일"', 5, range='D4:D11', fmt=['yyyy"년" m"월" d"일"', 'yyyy년 m월 d일', 'yyyy"년"m"월"d"일"']),
+      C('numfmt', 'E4:E11 0"개"', 4, range='E4:E11', fmt=['0"개"', '0개', '#"개"', 'General"개"', '#,##0"개"']),
+      C('rowheight', '3행 높이 24', 3, row=3, height=24)],
+     'A1 선택 → 글꼴 ‘굴림’, 크기 18, Ctrl+1 → 글꼴 → 밑줄 ‘이중’\nC4:C11 → 가운데 맞춤\nD4:D11 → Ctrl+1 → 사용자 지정 `yyyy"년" m"월" d"일"`\nE4:E11 → 사용자 지정 `0"개"`\n3행 머리글 오른쪽 클릭 → 행 높이 → 24',
+     'm·d를 한 글자로 쓰면 앞에 0을 붙이지 않아요(3월 2일). mm·dd로 쓰면 03월 02일이 돼요.',
+     build=stock_sheet, solve=s_t01c, sheet='기본작업')
+
+
+def s_t01d(wb):
+    ws = wb.active
+    dv1 = DataValidation(type='whole', operator='between', formula1='1', formula2='100', showInputMessage=True, promptTitle='입력 범위', prompt='1~100 사이 수량')
+    dv1.add('E4:E11')
+    dv2 = DataValidation(type='list', formula1='"주변기기,디스플레이,액세서리"', allow_blank=True)
+    dv2.add('C4:C11')
+    ws.add_data_validation(dv1)
+    ws.add_data_validation(dv2)
+
+
+task(1, 'd', '데이터 유효성 검사', '‘기본작업’ 시트의 재고 현황 표에 다음 지시사항에 따라 데이터 유효성 검사를 지정하십시오.',
+     ['E4:E11 영역에는 1부터 100까지의 정수만 입력되도록 제한하시오.',
+      'E4:E11 영역의 셀을 선택하면 설명 메시지가 나타나게 하시오. [제목: 입력 범위, 메시지: 1~100 사이 수량]',
+      'C4:C11 영역에는 ‘주변기기, 디스플레이, 액세서리’ 중 하나만 목록으로 골라 입력하게 하시오.'],
+     [C('dv', 'E4:E11 정수 1~100', 7, range='E4:E11', type='whole', operator='between', formula1='1', formula2='100'),
+      C('dv', 'E4:E11 설명 메시지', 5, range='E4:E11', promptTitle='입력 범위', prompt='1~100 사이 수량'),
+      C('dv', 'C4:C11 목록', 8, range='C4:C11', type='list', formula1='"주변기기,디스플레이,액세서리"')],
+     'E4:E11 → 데이터 → 데이터 유효성 검사 → 설정: 제한 대상 ‘정수’, 해당 범위, 최소값 1, 최대값 100\n설명 메시지 탭: 제목 ‘입력 범위’, 설명 메시지 ‘1~100 사이 수량’\nC4:C11 → 데이터 유효성 검사 → 제한 대상 ‘목록’, 원본에 `주변기기,디스플레이,액세서리` 입력',
+     '목록의 원본은 쉼표(,)로 구분해 직접 쓰거나 셀 범위를 지정해요. 유효성 검사는 이미 입력된 값은 검사하지 않고 새로 입력할 때 막아요.',
+     build=stock_sheet, solve=s_t01d, sheet='기본작업')
+
+
+def s_t02c(wb):
+    wb.active.conditional_formatting.add('A4:G15', FormulaRule(formula=['OR($D4<60,$E4<60)'], font=Font(bold=True, color='FF' + RED)))
+
+
+CF_C = ['OR($D4<60,$E4<60)', 'OR($E4<60,$D4<60)', 'OR($D4<=59,$E4<=59)']
+task(2, 'c', '하나라도 60점 미만인 행', '‘기본작업’ 시트의 성적 표에 다음 지시사항에 따라 조건부 서식을 지정하십시오.',
+     ['A4:G15 영역에서 중간 또는 기말 점수가 60 미만인 행 전체에 글꼴 스타일 ‘굵게’, 글꼴 색 ‘표준 색 - 빨강’을 적용하시오.',
+      'OR 함수를 사용한 수식 규칙 한 개로 만드시오.'],
+     [C('cf', '적용 범위 A4:G15', 4, range='A4:G15'),
+      C('cf', '수식 =OR($D4<60,$E4<60)', 9, range='A4:G15', formula=CF_C),
+      C('cf', '굵게·표준 색 빨강', 7, range='A4:G15', formula=CF_C, font={'bold': True, 'color': RED})],
+     'A4:G15 선택 → 조건부 서식 → 새 규칙 → 수식 사용 → `=OR($D4<60,$E4<60)`\n서식 → 글꼴 굵게, 색 ‘표준 색 - 빨강’',
+     'OR는 조건 가운데 하나만 참이어도 참이에요. 열만 고정($D4)해야 행 전체가 그 행의 점수를 보고 칠해져요.',
+     build=score_sheet, solve=s_t02c, sheet='기본작업')
+
+
+def s_t02d(wb):
+    wb.active.conditional_formatting.add('A4:G15', FormulaRule(formula=['MOD(ROW(),2)=0'], fill=PatternFill(bgColor='FF' + LGREEN, fill_type='solid')))
+
+
+CF_D = ['MOD(ROW(),2)=0', 'ISEVEN(ROW())', 'MOD(ROW(),2)<>1']
+task(2, 'd', '짝수 행에 채우기 색', '‘기본작업’ 시트의 성적 표에 다음 지시사항에 따라 조건부 서식을 지정하십시오.',
+     ['A4:G15 영역에서 행 번호가 짝수인 행에 채우기 색 ‘표준 색 - 연한 녹색’을 적용하시오.',
+      'MOD, ROW 함수를 사용한 수식 규칙 한 개로 만드시오.'],
+     [C('cf', '적용 범위 A4:G15', 4, range='A4:G15'),
+      C('cf', '수식 =MOD(ROW(),2)=0', 9, range='A4:G15', formula=CF_D),
+      C('cf', '채우기 표준 색 연한 녹색', 7, range='A4:G15', formula=CF_D, fill=LGREEN)],
+     'A4:G15 선택 → 조건부 서식 → 새 규칙 → 수식 사용 → `=MOD(ROW(),2)=0`\n서식 → 채우기 → ‘표준 색 - 연한 녹색’',
+     'ROW()는 그 셀의 행 번호, MOD(수, 2)는 2로 나눈 나머지예요. 나머지가 0이면 짝수 행이에요.',
+     build=score_sheet, solve=s_t02d, sheet='기본작업')
+
+ADV_C = [r for r in BOOK if r[2] == '역사' or r[5] >= 20000]
+
+
+def s_t03c(wb):
+    ws = wb.active
+    ws['A22'], ws['B22'], ws['A23'], ws['B24'] = '분류', '가격', '역사', '>=20000'
+    for j, h in enumerate(BOOK_HEAD):
+        ws.cell(row=26, column=1 + j, value=h)
+    for i, r in enumerate(ADV_C):
+        for j, v in enumerate(r):
+            ws.cell(row=27 + i, column=1 + j, value=v)
+
+
+task(3, 'c', '역사이거나 2만 원 이상', '‘기본작업’ 시트의 도서 대여 현황 표에서 다음 지시사항에 따라 고급 필터를 실행하십시오.',
+     ['분류가 ‘역사’이거나 가격이 20000 이상인 행만 추출하시오.',
+      '조건은 A22 셀부터 입력하시오.',
+      '결과는 A26 셀부터 표시하시오.'],
+     [C('value', '조건 범위 A22:B24(다른 행 = 또는)', 6, range='A22:B24', expected=[['분류', '가격'], ['역사', ''], ['', '>=20000']]),
+      C('value', '추출 결과', 11, range=f'A26:F{26 + len(ADV_C)}', expected='auto'),
+      C('empty', '조건에 맞지 않는 행은 없음', 3, range=f'A{27 + len(ADV_C)}:F{30 + len(ADV_C)}')],
+     'A22에 분류, B22에 가격, A23에 역사, B24에 >=20000 입력(서로 다른 행 = 또는)\n데이터 → 고급 → 다른 장소에 복사, 목록 A3:F19, 조건 A22:B24, 복사 위치 A26',
+     '두 조건 중 하나만 만족해도 되면(또는) 조건을 서로 다른 행에 써요. 같은 행에 쓰면 둘 다 만족해야 해요.',
+     build=book_sheet, solve=s_t03c, sheet='기본작업')
+
+ADV_D = [r for r in BOOK if '의' in r[1] and r[4] < 30]
+
+
+def s_t03d(wb):
+    ws = wb.active
+    ws['A22'], ws['B22'], ws['A23'], ws['B23'] = '도서명', '대여횟수', '*의*', '<30'
+    for j, h in enumerate(BOOK_HEAD):
+        ws.cell(row=26, column=1 + j, value=h)
+    for i, r in enumerate(ADV_D):
+        for j, v in enumerate(r):
+            ws.cell(row=27 + i, column=1 + j, value=v)
+
+
+task(3, 'd', '글자가 들어간 도서 찾기', '‘기본작업’ 시트의 도서 대여 현황 표에서 다음 지시사항에 따라 고급 필터를 실행하십시오.',
+     ['도서명에 ‘의’가 들어 있으면서 대여횟수가 30 미만인 행만 추출하시오.',
+      '조건은 A22 셀부터 입력하시오(만능 문자 * 사용).',
+      '결과는 A26 셀부터 표시하시오.'],
+     [C('value', '조건 범위 A22:B23', 6, range='A22:B23', expected=[['도서명', '대여횟수'], ['*의*', '<30']]),
+      C('value', '추출 결과', 11, range=f'A26:F{26 + len(ADV_D)}', expected='auto'),
+      C('empty', '조건에 맞지 않는 행은 없음', 3, range=f'A{27 + len(ADV_D)}:F{30 + len(ADV_D)}')],
+     'A22에 도서명, B22에 대여횟수, A23에 `*의*`, B23에 <30 입력\n데이터 → 고급 → 다른 장소에 복사, 조건 A22:B23, 복사 위치 A26',
+     '*는 여러 글자를 대신하는 만능 문자예요. *의*는 앞뒤에 무엇이 있든 ‘의’가 들어 있는 글자를 찾아요.',
+     build=book_sheet, solve=s_t03d, sheet='기본작업')
+
+
+def emp_sheet_c(ws):
+    title(ws, '사원 실적 현황', 'A1')
+    table(ws, 3, EMP_HEAD + ['차이', '비고'], [r + [None, None] for r in EMP])
+    ws['A17'], ws['A18'], ws['A19'] = '상반기 최고 점수', '하반기 평균', '기획 하반기 합계'
+    widths(ws, {'A': 18})
+
+
+def s_t04c(wb):
+    ws = wb.active
+    for r in range(4, 16):
+        ws[f'F{r}'] = f'=ABS(E{r}-D{r})'
+        ws[f'G{r}'] = f'=IF(E{r}>D{r},"상승",IF(E{r}=D{r},"유지","하락"))'
+    ws['D17'] = '=MAX(D4:D15)'
+    ws['D18'] = '=ROUNDUP(AVERAGE(E4:E15),1)'
+    ws['D19'] = '=SUMIF(C4:C15,"기획",E4:E15)'
+
+
+task(4, 'c', '차이·상승 여부·최고 점수', '‘계산작업’ 시트의 사원 실적 표에서 다음 값을 함수로 구하십시오.',
+     ['차이[F4:F15]: 하반기와 상반기 점수 차이를 양수로 구하시오. (ABS 함수)',
+      '비고[G4:G15]: 하반기가 상반기보다 크면 "상승", 같으면 "유지", 작으면 "하락"으로 표시하시오. (IF 함수)',
+      '상반기 최고 점수[D17], 하반기 평균을 소수 둘째 자리에서 올림해 첫째 자리까지[D18], 기획 부서 하반기 합계[D19]를 구하시오. (MAX, ROUNDUP, AVERAGE, SUMIF 함수)'],
+     [C('value', '차이', 3, range='F4:F15', expected='auto'), C('formula', 'ABS 사용', 2, range='F4:F15', funcs=['ABS']),
+      C('value', '비고', 4, range='G4:G15', expected='auto'), C('formula', 'IF 사용', 2, range='G4:G15', funcs=['IF']),
+      C('value', '상반기 최고 점수', 2, range='D17', expected='auto'), C('formula', 'MAX 사용', 1, range='D17', funcs=['MAX']),
+      C('value', '하반기 평균(올림)', 2, range='D18', expected='auto'), C('formula', 'ROUNDUP·AVERAGE 사용', 1, range='D18', funcs=['ROUNDUP', 'AVERAGE']),
+      C('value', '기획 하반기 합계', 2, range='D19', expected='auto'), C('formula', 'SUMIF 사용', 1, range='D19', funcs=['SUMIF'])],
+     'F4: `=ABS(E4-D4)`, G4: `=IF(E4>D4,"상승",IF(E4=D4,"유지","하락"))` → 15행까지\nD17: `=MAX(D4:D15)`\nD18: `=ROUNDUP(AVERAGE(E4:E15),1)`\nD19: `=SUMIF(C4:C15,"기획",E4:E15)`',
+     'IF 안에 IF를 넣으면 세 가지 이상으로 나눌 수 있어요. ROUNDUP(수, 1)은 소수 첫째 자리까지 남기고 올려요.',
+     build=emp_sheet_c, solve=s_t04c, sheet='계산작업')
+
+
+def exam_sheet_c(ws):
+    title(ws, '자격 시험 결과', 'A1')
+    table(ws, 3, EXAM_HEAD + ['결과', '등급'], [r + [None, None] for r in EXAM])
+    ws['A18'], ws['A19'], ws['A20'] = '총점 160 이상 인원', '서울 필기 평균', '실기 최저 점수'
+    ws['I3'] = '[등급표]'
+    table(ws, 4, ['총점', '등급'], [[0, 'D'], [130, 'C'], [150, 'B'], [170, 'A']], left=9)
+    widths(ws, {'A': 18})
+
+
+def s_t05c(wb):
+    ws = wb.active
+    for r in range(4, 16):
+        ws[f'G{r}'] = f'=IF(_xlfn.RANK.EQ(F{r},$F$4:$F$15)<=3,"우수","")'
+    ws['D18'] = '=COUNTIF(F4:F15,">=160")'
+    ws['D19'] = '=AVERAGEIFS(D4:D15,C4:C15,"서울")'
+    ws['D20'] = '=MIN(E4:E15)'
+
+
+task(5, 'c', '상위 3명·조건 인원·최저 점수', '‘계산작업’ 시트의 자격 시험 결과 표에서 다음 값을 함수로 구하십시오.',
+     ['결과[G4:G15]: 총점 순위가 3위 안이면 "우수", 아니면 빈칸으로 표시하시오. (IF, RANK.EQ 함수)',
+      '총점이 160 이상인 인원[D18]을 구하시오. (COUNTIF 함수)',
+      '서울 응시자의 필기 평균[D19]과 실기 최저 점수[D20]를 구하시오. (AVERAGEIFS, MIN 함수)'],
+     [C('value', '결과', 5, range='G4:G15', expected='auto'), C('formula', 'IF·RANK.EQ 사용', 3, range='G4:G15', funcs=['IF', 'RANK.EQ']),
+      C('value', '160 이상 인원', 3, range='D18', expected='auto'), C('formula', 'COUNTIF 사용', 2, range='D18', funcs=['COUNTIF']),
+      C('value', '서울 필기 평균', 3, range='D19', expected='auto'), C('formula', 'AVERAGEIFS 사용', 1, range='D19', funcs=['AVERAGEIFS']),
+      C('value', '실기 최저 점수', 2, range='D20', expected='auto'), C('formula', 'MIN 사용', 1, range='D20', funcs=['MIN'])],
+     'G4: `=IF(RANK.EQ(F4,$F$4:$F$15)<=3,"우수","")` → G15까지\nD18: `=COUNTIF(F4:F15,">=160")`\nD19: `=AVERAGEIFS(D4:D15,C4:C15,"서울")`\nD20: `=MIN(E4:E15)`',
+     'COUNTIF의 조건에 비교 연산자를 쓸 때는 ">=160"처럼 큰따옴표로 묶어요. AVERAGEIFS는 평균 범위를 먼저 쓰고 조건 범위·조건을 짝지어 써요.',
+     build=exam_sheet_c, solve=s_t05c, sheet='계산작업')
+
+
+def s_t07c(wb):
+    ws = wb.active
+    for r in range(4, 16):
+        ws[f'H{r}'] = f'=VLOOKUP(F{r},$I$5:$J$8,2,TRUE)'
+
+
+task(7, 'c', '구간으로 등급 찾기', '‘계산작업’ 시트의 자격 시험 결과 표에서 등급을 구하십시오.',
+     ['등급[H4:H15]: 총점으로 [등급표](I5:J8)에서 등급을 찾아 표시하시오. 등급표의 총점은 그 점수 이상을 뜻합니다(예: 150 이상 170 미만은 B). (VLOOKUP 함수)'],
+     [C('value', '등급', 12, range='H4:H15', expected='auto'), C('formula', 'VLOOKUP 사용', 8, range='H4:H15', funcs=['VLOOKUP'])],
+     'H4: `=VLOOKUP(F4,$I$5:$J$8,2,TRUE)` → H15까지 채우기',
+     'VLOOKUP의 마지막 인수가 TRUE(또는 생략)이면 찾는 값 이하 중 가장 큰 값을 찾아요. 그래서 등급표 첫 열은 오름차순이어야 해요.',
+     build=exam_sheet_c, solve=s_t07c, sheet='계산작업')
+
+
+def mem_sheet_c(ws):
+    mem_sheet(ws, ['구분', '가입월', '끝 번호'])
+
+
+def s_t06c(wb):
+    ws = wb.active
+    for r in range(4, 12):
+        ws[f'F{r}'] = f'=IF(LEFT(A{r},1)="G","일반",IF(LEFT(A{r},1)="S","학생","VIP"))'
+        ws[f'G{r}'] = f'=MONTH(C{r})&"월"'
+        ws[f'H{r}'] = f'=RIGHT(E{r},4)'
+
+
+task(6, 'c', '구분·가입월·끝 번호', '‘계산작업’ 시트의 회원 명단에서 다음 값을 함수로 구하십시오.',
+     ['구분[F4:F11]: 회원번호의 첫 글자가 "G"면 "일반", "S"면 "학생", 그 밖은 "VIP"로 표시하시오. (IF, LEFT 함수)',
+      '가입월[G4:G11]: 가입일의 월 뒤에 "월"을 붙여 "3월"처럼 표시하시오. (MONTH 함수, & 연산자)',
+      '끝 번호[H4:H11]: 전화번호의 마지막 네 글자를 표시하시오. (RIGHT 함수)'],
+     [C('value', '구분', 5, range='F4:F11', expected='auto'), C('formula', 'IF·LEFT 사용', 2, range='F4:F11', funcs=['IF', 'LEFT']),
+      C('value', '가입월', 5, range='G4:G11', expected='auto'), C('formula', 'MONTH 사용', 2, range='G4:G11', funcs=['MONTH']),
+      C('value', '끝 번호', 4, range='H4:H11', expected='auto'), C('formula', 'RIGHT 사용', 2, range='H4:H11', funcs=['RIGHT'])],
+     'F4: `=IF(LEFT(A4,1)="G","일반",IF(LEFT(A4,1)="S","학생","VIP"))`\nG4: `=MONTH(C4)&"월"`\nH4: `=RIGHT(E4,4)` → 모두 11행까지',
+     'LEFT·RIGHT(글자, 개수)는 왼쪽·오른쪽에서 글자를 꺼내요. 숫자처럼 보여도 RIGHT의 결과는 글자예요.',
+     build=mem_sheet_c, solve=s_t06c, sheet='계산작업')
+
+
+def prod_sheet_d(ws):
+    order_sheet(ws)
+    ws['A16'], ws['A17'], ws['A18'] = '가장 비싼 상품', '주문 수량 합계', '머그컵 주문 건수'
+
+
+def s_t07d(wb):
+    ws = wb.active
+    for r in range(4, 14):
+        ws[f'C{r}'] = f'=VLOOKUP(B{r},$H$5:$J$9,2,FALSE)'
+    ws['D16'] = '=INDEX(I5:I9,MATCH(MAX(J5:J9),J5:J9,0))'
+    ws['D17'] = '=SUM(D4:D13)'
+    ws['D18'] = '=COUNTIF(C4:C13,"머그컵")'
+
+
+task(7, 'd', '최댓값의 이름 찾기', '‘계산작업’ 시트의 주문 내역에서 다음 값을 구하십시오.',
+     ['상품명[C4:C13]: 상품코드로 [상품표](H5:J9)에서 상품명을 찾아 표시하시오. (VLOOKUP 함수)',
+      '[상품표]에서 단가가 가장 비싼 상품의 상품명을 [D16] 셀에 표시하시오. (INDEX, MATCH, MAX 함수)',
+      '주문 수량 합계[D17]와 상품명이 머그컵인 주문 건수[D18]를 구하시오. (SUM, COUNTIF 함수)'],
+     [C('value', '상품명', 5, range='C4:C13', expected='auto'), C('formula', 'VLOOKUP 사용', 2, range='C4:C13', funcs=['VLOOKUP']),
+      C('value', '가장 비싼 상품', 5, range='D16', expected='auto'), C('formula', 'INDEX·MATCH·MAX 사용', 3, range='D16', funcs=['INDEX', 'MATCH', 'MAX']),
+      C('value', '수량 합계·머그컵 건수', 3, range='D17:D18', expected='auto'), C('formula', 'COUNTIF 사용', 2, range='D18', funcs=['COUNTIF'])],
+     'C4: `=VLOOKUP(B4,$H$5:$J$9,2,FALSE)` → C13까지\nD16: `=INDEX(I5:I9,MATCH(MAX(J5:J9),J5:J9,0))`\nD17: `=SUM(D4:D13)`, D18: `=COUNTIF(C4:C13,"머그컵")`',
+     'MAX로 가장 큰 단가를 구하고, MATCH로 그 단가가 몇 번째인지 찾은 뒤, INDEX로 같은 위치의 상품명을 가져와요.',
+     build=prod_sheet_d, solve=s_t07d, sheet='계산작업')
+
+
+def sale_sheet_c(ws):
+    sale_sheet(ws)
+    ws['A17'], ws['A18'], ws['A19'] = '모니터 최대 수량', '잠실 최소 매출', '홍대 판매 건수'
+    ws['H6'], ws['H7'], ws['I6'], ws['I7'], ws['J6'], ws['J7'] = '제품', '모니터', '지점', '잠실', '지점', '홍대'
+
+
+def s_t08c(wb):
+    ws = wb.active
+    ws['D17'] = '=DMAX(A3:E15,4,H6:H7)'
+    ws['D18'] = '=DMIN(A3:E15,5,I6:I7)'
+    ws['D19'] = '=DCOUNT(A3:E15,4,J6:J7)&"건"'
+
+
+task(8, 'c', '최댓값·최솟값·건수', '‘계산작업’ 시트의 판매 현황에서 다음 값을 구하십시오.',
+     ['제품이 모니터인 판매의 최대 수량을 [D17] 셀에 구하시오. 조건은 [H6:H7]을 쓰시오. (DMAX 함수)',
+      '지점이 잠실인 판매의 최소 매출을 [D18] 셀에 구하시오. 조건은 [I6:I7]을 쓰시오. (DMIN 함수)',
+      '지점이 홍대인 판매 건수를 [D19] 셀에 "4건"처럼 구하시오. 조건은 [J6:J7], 수량 필드를 쓰시오. (DCOUNT 함수, & 연산자)'],
+     [C('value', '모니터 최대 수량', 4, range='D17', expected='auto'), C('formula', 'DMAX 사용', 3, range='D17', funcs=['DMAX']),
+      C('value', '잠실 최소 매출', 4, range='D18', expected='auto'), C('formula', 'DMIN 사용', 3, range='D18', funcs=['DMIN']),
+      C('value', '홍대 판매 건수', 3, range='D19', expected='auto'), C('formula', 'DCOUNT 사용', 3, range='D19', funcs=['DCOUNT'])],
+     'D17: `=DMAX(A3:E15,4,H6:H7)`\nD18: `=DMIN(A3:E15,5,I6:I7)`\nD19: `=DCOUNT(A3:E15,4,J6:J7)&"건"`',
+     'DCOUNT는 지정한 필드에서 숫자가 든 셀만 세고, DCOUNTA는 비어 있지 않은 셀을 세요. 그래서 DCOUNT에는 숫자 필드(수량)를 지정해요.',
+     build=sale_sheet_c, solve=s_t08c, sheet='계산작업')
+
+
+def region_subtotal(ws, key, order, func, col, word):
+    """한 기준 열로 정렬 후 부분합 한 번(모범 풀이용)."""
+    rows = sorted(REGION, key=lambda r: (order.index(r[key]), -r[4]))
+    for r in range(4, 40):
+        for c in range(1, 6):
+            ws.cell(row=r, column=c).value = None
+    cur = 4
+    L = 'ABCDE'[col]
+    for g in order:
+        start = cur
+        for row in [x for x in rows if x[key] == g]:
+            for j, v in enumerate(row):
+                ws.cell(row=cur, column=1 + j, value=v)
+            ws.row_dimensions[cur].outlineLevel = 2
+            cur += 1
+        ws.cell(row=cur, column=1 + key, value=f'{g} {word}')
+        ws.cell(row=cur, column=1 + col, value=f'=SUBTOTAL({func},{L}{start}:{L}{cur - 1})')
+        ws.row_dimensions[cur].outlineLevel = 1
+        cur += 1
+    ws.cell(row=cur, column=1 + key, value='전체 ' + word if word != '요약' else '총합계')
+    ws.cell(row=cur, column=1 + col, value=f'=SUBTOTAL({func},{L}4:{L}{cur - 1})')
+    return cur
+
+
+def s_t09c(wb):
+    region_subtotal(wb.active, 2, ['샴푸', '세제', '치약'], 4, 3, '최대')
+
+
+task(9, 'c', '제품별 최대 수량', '‘분석작업’ 시트의 판매 실적 표에 다음 지시사항에 따라 정렬과 부분합을 실행하십시오.',
+     ['‘제품’을 기준으로 오름차순 정렬하고, 같은 제품 안에서는 ‘금액’을 기준으로 내림차순 정렬하시오.',
+      '제품별 ‘수량’의 최대를 부분합으로 계산하시오.'],
+     [C('value', '정렬된 수량과 최대 행', 8, range=f'D4:D{4 + N_REG + 3}', expected='auto'),
+      C('formulaAny', '부분합 최대(SUBTOTAL 4)', 7, range=f'A4:E{6 + N_REG + 3}', contains='SUBTOTAL(4,', min=4),
+      C('outline', '부분합 윤곽', 5, level=1)],
+     '표 안 셀 선택 → 데이터 → 정렬 → 제품(오름차순), 기준 추가 → 금액(내림차순)\n데이터 → 부분합 → 그룹화할 항목 ‘제품’, 사용할 함수 ‘최대’, 계산 항목 ‘수량’만 체크',
+     '부분합의 함수는 합계(9)·평균(1)·개수(3)·최대(4)·최소(5) 등을 고를 수 있어요. 수식 안의 SUBTOTAL 번호가 그 함수예요.',
+     build=region_sheet, solve=s_t09c, sheet='분석작업')
+
+task(10, 'c', '제품×지점 판매량', '‘분석작업’ 시트의 판매 자료로 다음 지시사항에 따라 피벗 테이블을 만드십시오.',
+     ['원본 데이터는 A3:F15 영역을 사용하고, 피벗 테이블은 같은 시트의 H5 셀에서 시작하시오.',
+      '행에는 ‘제품’, 열에는 ‘지점’, 값에는 ‘판매량’의 합계를 표시하시오.'],
+     [C('pivot', '피벗 테이블 위치 H5', 5, sheet='분석작업', at='H5'),
+      C('pivot', '행 ‘제품’·열 ‘지점’', 8, sheet='분석작업', rows=['제품'], cols=['지점']),
+      C('pivot', '값 ‘판매량’ 합계', 7, sheet='분석작업', data=[['판매량', 'sum']])],
+     '삽입 → 피벗 테이블 → 기존 워크시트 H5\n제품 → 행, 지점 → 열, 판매량 → 값(합계)',
+     '행과 열에 어떤 필드를 놓느냐에 따라 같은 자료를 다른 모양으로 요약할 수 있어요.',
+     build=piv_sheet, sheet='분석작업', noref=True)
+
+
+def table_sheet(ws):
+    goal_sheet(ws)
+    ws['A10'] = '[수량별 이익]'
+    ws['A11'], ws['B11'] = '수량', '=B7'
+    for i, q in enumerate([300, 400, 500, 600, 700]):
+        ws[f'A{12 + i}'] = q
+    for r in range(11, 17):
+        ws[f'B{r}'].number_format = '#,##0'
+
+
+def s_t11c(wb):
+    ws = wb.active
+    for r in range(12, 17):
+        ws[f'B{r}'] = f'=$B$3*A{r}-$B$5-$B$6*A{r}'
+
+
+task(11, 'c', '수량별 이익 데이터 표', '‘분석작업’ 시트의 행사 이익 계산표에서 데이터 표를 만드십시오.',
+     ['판매 수량[B4]이 A12:A16의 값으로 바뀔 때 이익[B7]이 어떻게 달라지는지 B12:B16에 데이터 표로 구하시오(B11에는 이익을 가리키는 수식이 있습니다).'],
+     [C('value', '수량별 이익 B12:B16', 14, range='B12:B16', expected='auto'),
+      C('datatable', '데이터 표(열 입력 셀 B4)', 6, range='B12:B16', r1='B4')],
+     'A11:B16 선택 → 데이터 → 가상 분석 → 데이터 표\n‘열 입력 셀’에 B4 → 확인',
+     '입력값이 열(세로)로 늘어서 있으면 ‘열 입력 셀’에 바꿀 셀(B4)을 지정해요. 결과는 {=TABLE(,B4)} 배열 수식으로 들어가 일부만 고칠 수 없어요.',
+     build=table_sheet, solve=s_t11c, sheet='분석작업', refskip=['datatable'])
+
+
+def s_t12c(wb):
+    ws = wb.active
+    ch = LineChart()
+    ch.title = '부산 월 판매량'
+    ch.add_data(Reference(ws, min_col=3, min_row=3, max_row=9), titles_from_data=True)
+    ch.set_categories(Reference(ws, min_col=1, min_row=4, max_row=9))
+    ch.y_axis.title = '판매량'
+    ws.add_chart(ch, 'F3')
+
+
+task(12, 'c', '꺾은선형 차트와 축 제목', '‘기타작업’ 시트의 판매량 표로 다음 지시사항에 따라 차트를 만드십시오.',
+     ['월(A3:A9)과 부산(C3:C9) 데이터로 ‘표식이 있는 꺾은선형’ 차트를 만들어 F3 셀 근처에 놓으시오.',
+      '차트 제목은 ‘부산 월 판매량’, 세로 (값) 축 제목은 ‘판매량’으로 지정하시오.'],
+     [C('chart', '꺾은선형', 6, kind='lineChart'),
+      C('chart', '부산 계열 하나', 5, kind='lineChart', series=1, refs=['C4:C9']),
+      C('chart', '차트 제목', 5, title='부산 월 판매량'),
+      C('chart', '세로 축 제목', 4, axisTitle='판매량')],
+     'A3:A9 선택 → Ctrl을 누른 채 C3:C9 선택 → 삽입 → 꺾은선형 → 표식이 있는 꺾은선형\n제목 입력 → 차트 요소(+) → 축 제목 → 기본 세로 → ‘판매량’',
+     '떨어진 범위는 Ctrl을 누른 채 골라요. 꺾은선형은 시간에 따른 변화를 보기에 알맞아요.',
+     build=chart_sheet, solve=s_t12c, sheet='기타작업')
+
+
+def macro_sheet_c(ws):
+    title(ws, '지역별 월 판매량', 'A1')
+    table(ws, 3, CHART_HEAD, CHART + [['평균', None, None, None]])
+
+
+MAC_AVG = [round(sum(r[k] for r in CHART) / len(CHART), 10) for k in (1, 2, 3)]
+task(13, 'c', '평균·서식 매크로와 단추', '‘기타작업’ 시트에서 다음 지시사항에 따라 매크로를 만들고 실행하십시오.',
+     ['B10:D10 영역에 지역별 평균을 구하는 매크로 ‘평균’을 만드시오(AVERAGE 함수 사용).',
+      '양식 컨트롤의 ‘단추’를 F3 셀 근처에 그리고 텍스트를 ‘평균’으로 바꾼 뒤 ‘평균’ 매크로를 연결하시오.',
+      'B4:D10 영역에 표시 형식을 ‘숫자’, 소수 자릿수 1로 지정하는 매크로 ‘서식’을 만들고, 텍스트가 ‘서식’인 단추를 F6 셀 근처에 그려 연결하시오.',
+      '두 단추를 눌러 실행한 뒤 .xlsm으로 저장해 올리시오.'],
+     [C('macro', '매크로 파일(.xlsm)', 2),
+      C('macro', '‘평균’ 단추에 ‘평균’ 매크로', 4, button='평균', name='평균'),
+      C('macro', '‘서식’ 단추에 ‘서식’ 매크로', 4, button='서식', name='서식'),
+      C('value', '평균 결과 B10:D10', 4, range='B10:D10', expected=MAC_AVG), C('formula', 'AVERAGE 수식', 2, range='B10:D10', funcs=['AVERAGE']),
+      C('numfmt', 'B4:D10 소수 한 자리', 4, range='B4:D10', fmt=['0.0', '#,##0.0'])],
+     '개발 도구 → 매크로 기록 → ‘평균’ → B10:D10 선택 → `=AVERAGE(B4:B9)` 입력 후 Ctrl+Enter → 기록 중지\n삽입 → 단추(양식 컨트롤) → ‘평균’ 연결 → 텍스트 ‘평균’\n매크로 기록 ‘서식’ → B4:D10 → Ctrl+1 → 숫자, 소수 자릿수 1 → 기록 중지 → 단추 ‘서식’\n두 단추 실행 → .xlsm으로 저장',
+     '셀 서식의 ‘숫자’ 범주에서 소수 자릿수 1을 고르면 표시 형식이 0.0이 돼요. 단추 텍스트는 단추를 오른쪽 클릭 → 텍스트 편집으로 바꿔요.',
+     build=macro_sheet_c, sheet='기타작업', noref=True, macro=True)
+
+
 # ───────────────────────────────────────── 만들기·검증 ─────────────────────────────────────────
 
 def place(opts, why, ans, k, seed):
@@ -1079,7 +1488,8 @@ def fill_auto(checks, values_path):
             for r in rows:
                 for i, v in enumerate(r):
                     if isinstance(v, (dt.datetime, dt.date)):
-                        raise SystemExit(f"{c['label']}: 날짜 값은 auto로 채우지 않음")
+                        from openpyxl.utils.datetime import to_excel
+                        r[i] = to_excel(v)
                     if isinstance(v, float) and v.is_integer():
                         r[i] = int(v)
                     if v is None:
@@ -1119,7 +1529,8 @@ def main():
     for t in xl:
         if t['solve']:
             t['checks'] = fill_auto(t['checks'], os.path.join(REF, 'calc', pid(t) + '.xlsx'))
-            jobs.append(dict(checks=t['checks'], file=os.path.join(REF, pid(t) + '.xlsx'), values=os.path.join(REF, 'calc', pid(t) + '.xlsx'), want='full', id=pid(t)))
+            jobs.append(dict(checks=t['checks'], file=os.path.join(REF, pid(t) + '.xlsx'), values=os.path.join(REF, 'calc', pid(t) + '.xlsx'), want='full', id=pid(t),
+                             skip=[c['label'] for c in t['checks'] if c['t'] in t['refskip']]))
         assert all(c.get('expected') != 'auto' for c in t['checks']), pid(t)
         jobs.append(dict(checks=t['checks'], file=os.path.join(DATA, pid(t) + '.xlsx'), want='notfull', id=pid(t)))
     jp = os.path.join(REF, 'jobs.json')
@@ -1132,8 +1543,9 @@ def main():
             bad.append(f"{j['id']} ({j['want']}): {r['error']}")
             continue
         full = r['score'] == r['total']
-        if j['want'] == 'full' and not full:
-            bad.append(f"{j['id']} 모범 풀이가 만점이 아님: " + '; '.join(f"{x['label']}: {x['msg']}" for x in r['results'] if not x['ok']))
+        miss = [x for x in r['results'] if not x['ok'] and x['label'] not in j.get('skip', [])]
+        if j['want'] == 'full' and miss:
+            bad.append(f"{j['id']} 모범 풀이가 만점이 아님: " + '; '.join(f"{x['label']}: {x['msg']}" for x in miss))
         if j['want'] == 'notfull' and full:
             bad.append(f"{j['id']} 손대지 않은 연습 파일이 만점")
     k = 0
@@ -1161,6 +1573,8 @@ def main():
             p['level'] = 1
         u['probs'].append(p)
     n2 = n1 = 0
+    for u in UNITS.values():
+        u['probs'].sort(key=lambda p: (p.get('level') == 1, p['id']))
     for n, u in sorted(UNITS.items()):
         head, rows = u['table']
         tf = {'course': 'kp2', 'type': n, 'typeTitle': u['title'], 'kind': u['kind'], 'area': u['area'], 'skills': u['skills'], 'intro': u['intro'],
@@ -1172,7 +1586,7 @@ def main():
         with open(os.path.join(OUT, f't{n:02d}.json'), 'w', encoding='utf-8') as fh:
             json.dump(tf, fh, ensure_ascii=False, indent=2, default=str)
             fh.write('\n')
-    noref = [pid(t) for t in xl if not t['solve']]
+    noref = [pid(t) for t in xl if not t['solve']] + [pid(t) + '(' + ','.join(t['refskip']) + ')' for t in xl if t['refskip']]
     print(f'✓ 컴활 실기 단원 {len(UNITS)}개 · 2급 {n2}문제 · 1급 {n1}문제(엑셀 작업 {len(xl)}개) → src/content/kp/, public/data/kp/')
     print(f'  모범 풀이로 만점 확인 {len(xl) - len(noref)}개 · 모범 풀이 없이(연습 파일이 만점 아님만 확인) {len(noref)}개: {", ".join(noref)}')
     if bad:

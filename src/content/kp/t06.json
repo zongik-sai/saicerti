@@ -144,6 +144,109 @@
       }
     },
     {
+      "id": "kp-t06-c",
+      "version": 1,
+      "title": "구분·가입월·끝 번호",
+      "statement": "‘계산작업’ 시트의 회원 명단에서 다음 값을 함수로 구하십시오.",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "tests": [],
+      "solution": "F4: `=IF(LEFT(A4,1)=\"G\",\"일반\",IF(LEFT(A4,1)=\"S\",\"학생\",\"VIP\"))`\nG4: `=MONTH(C4)&\"월\"`\nH4: `=RIGHT(E4,4)` → 모두 11행까지",
+      "steps": [],
+      "explain": "LEFT·RIGHT(글자, 개수)는 왼쪽·오른쪽에서 글자를 꺼내요. 숫자처럼 보여도 RIGHT의 결과는 글자예요.",
+      "kind": "xlsx",
+      "xlsx": {
+        "file": "kp-t06-c.xlsx",
+        "tasks": [
+          "구분[F4:F11]: 회원번호의 첫 글자가 \"G\"면 \"일반\", \"S\"면 \"학생\", 그 밖은 \"VIP\"로 표시하시오. (IF, LEFT 함수)",
+          "가입월[G4:G11]: 가입일의 월 뒤에 \"월\"을 붙여 \"3월\"처럼 표시하시오. (MONTH 함수, & 연산자)",
+          "끝 번호[H4:H11]: 전화번호의 마지막 네 글자를 표시하시오. (RIGHT 함수)"
+        ],
+        "checks": [
+          {
+            "t": "value",
+            "label": "구분",
+            "points": 5,
+            "range": "F4:F11",
+            "expected": [
+              "일반",
+              "학생",
+              "일반",
+              "VIP",
+              "학생",
+              "일반",
+              "VIP",
+              "학생"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "IF·LEFT 사용",
+            "points": 2,
+            "range": "F4:F11",
+            "funcs": [
+              "IF",
+              "LEFT"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "가입월",
+            "points": 5,
+            "range": "G4:G11",
+            "expected": [
+              "1월",
+              "1월",
+              "2월",
+              "2월",
+              "3월",
+              "3월",
+              "4월",
+              "4월"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "MONTH 사용",
+            "points": 2,
+            "range": "G4:G11",
+            "funcs": [
+              "MONTH"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "끝 번호",
+            "points": 4,
+            "range": "H4:H11",
+            "expected": [
+              "6789",
+              "7890",
+              "8901",
+              "9012",
+              "0123",
+              "1234",
+              "2345",
+              "3456"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "RIGHT 사용",
+            "points": 2,
+            "range": "H4:H11",
+            "funcs": [
+              "RIGHT"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "kp-t06-b",
       "version": 1,
       "title": "등급 코드·만 나이·번호 가리기",

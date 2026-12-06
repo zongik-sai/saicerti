@@ -141,6 +141,146 @@
       }
     },
     {
+      "id": "kp-t04-c",
+      "version": 1,
+      "title": "차이·상승 여부·최고 점수",
+      "statement": "‘계산작업’ 시트의 사원 실적 표에서 다음 값을 함수로 구하십시오.",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "tests": [],
+      "solution": "F4: `=ABS(E4-D4)`, G4: `=IF(E4>D4,\"상승\",IF(E4=D4,\"유지\",\"하락\"))` → 15행까지\nD17: `=MAX(D4:D15)`\nD18: `=ROUNDUP(AVERAGE(E4:E15),1)`\nD19: `=SUMIF(C4:C15,\"기획\",E4:E15)`",
+      "steps": [],
+      "explain": "IF 안에 IF를 넣으면 세 가지 이상으로 나눌 수 있어요. ROUNDUP(수, 1)은 소수 첫째 자리까지 남기고 올려요.",
+      "kind": "xlsx",
+      "xlsx": {
+        "file": "kp-t04-c.xlsx",
+        "tasks": [
+          "차이[F4:F15]: 하반기와 상반기 점수 차이를 양수로 구하시오. (ABS 함수)",
+          "비고[G4:G15]: 하반기가 상반기보다 크면 \"상승\", 같으면 \"유지\", 작으면 \"하락\"으로 표시하시오. (IF 함수)",
+          "상반기 최고 점수[D17], 하반기 평균을 소수 둘째 자리에서 올림해 첫째 자리까지[D18], 기획 부서 하반기 합계[D19]를 구하시오. (MAX, ROUNDUP, AVERAGE, SUMIF 함수)"
+        ],
+        "checks": [
+          {
+            "t": "value",
+            "label": "차이",
+            "points": 3,
+            "range": "F4:F15",
+            "expected": [
+              6,
+              4,
+              4,
+              8,
+              9,
+              5,
+              5,
+              2,
+              12,
+              6,
+              3,
+              17
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "ABS 사용",
+            "points": 2,
+            "range": "F4:F15",
+            "funcs": [
+              "ABS"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "비고",
+            "points": 4,
+            "range": "G4:G15",
+            "expected": [
+              "상승",
+              "상승",
+              "하락",
+              "상승",
+              "하락",
+              "하락",
+              "상승",
+              "상승",
+              "상승",
+              "하락",
+              "상승",
+              "상승"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "IF 사용",
+            "points": 2,
+            "range": "G4:G15",
+            "funcs": [
+              "IF"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "상반기 최고 점수",
+            "points": 2,
+            "range": "D17",
+            "expected": [
+              95
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "MAX 사용",
+            "points": 1,
+            "range": "D17",
+            "funcs": [
+              "MAX"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "하반기 평균(올림)",
+            "points": 2,
+            "range": "D18",
+            "expected": [
+              82.9
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "ROUNDUP·AVERAGE 사용",
+            "points": 1,
+            "range": "D18",
+            "funcs": [
+              "ROUNDUP",
+              "AVERAGE"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "기획 하반기 합계",
+            "points": 2,
+            "range": "D19",
+            "expected": [
+              322
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "SUMIF 사용",
+            "points": 1,
+            "range": "D19",
+            "funcs": [
+              "SUMIF"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "kp-t04-b",
       "version": 1,
       "title": "성과급·등급·조건 개수",

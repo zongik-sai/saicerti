@@ -95,6 +95,119 @@
       }
     },
     {
+      "id": "kp-t02-c",
+      "version": 1,
+      "title": "하나라도 60점 미만인 행",
+      "statement": "‘기본작업’ 시트의 성적 표에 다음 지시사항에 따라 조건부 서식을 지정하십시오.",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "tests": [],
+      "solution": "A4:G15 선택 → 조건부 서식 → 새 규칙 → 수식 사용 → `=OR($D4<60,$E4<60)`\n서식 → 글꼴 굵게, 색 ‘표준 색 - 빨강’",
+      "steps": [],
+      "explain": "OR는 조건 가운데 하나만 참이어도 참이에요. 열만 고정($D4)해야 행 전체가 그 행의 점수를 보고 칠해져요.",
+      "kind": "xlsx",
+      "xlsx": {
+        "file": "kp-t02-c.xlsx",
+        "tasks": [
+          "A4:G15 영역에서 중간 또는 기말 점수가 60 미만인 행 전체에 글꼴 스타일 ‘굵게’, 글꼴 색 ‘표준 색 - 빨강’을 적용하시오.",
+          "OR 함수를 사용한 수식 규칙 한 개로 만드시오."
+        ],
+        "checks": [
+          {
+            "t": "cf",
+            "label": "적용 범위 A4:G15",
+            "points": 4,
+            "range": "A4:G15"
+          },
+          {
+            "t": "cf",
+            "label": "수식 =OR($D4<60,$E4<60)",
+            "points": 9,
+            "range": "A4:G15",
+            "formula": [
+              "OR($D4<60,$E4<60)",
+              "OR($E4<60,$D4<60)",
+              "OR($D4<=59,$E4<=59)"
+            ]
+          },
+          {
+            "t": "cf",
+            "label": "굵게·표준 색 빨강",
+            "points": 7,
+            "range": "A4:G15",
+            "formula": [
+              "OR($D4<60,$E4<60)",
+              "OR($E4<60,$D4<60)",
+              "OR($D4<=59,$E4<=59)"
+            ],
+            "font": {
+              "bold": true,
+              "color": "FF0000"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "kp-t02-d",
+      "version": 1,
+      "title": "짝수 행에 채우기 색",
+      "statement": "‘기본작업’ 시트의 성적 표에 다음 지시사항에 따라 조건부 서식을 지정하십시오.",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "tests": [],
+      "solution": "A4:G15 선택 → 조건부 서식 → 새 규칙 → 수식 사용 → `=MOD(ROW(),2)=0`\n서식 → 채우기 → ‘표준 색 - 연한 녹색’",
+      "steps": [],
+      "explain": "ROW()는 그 셀의 행 번호, MOD(수, 2)는 2로 나눈 나머지예요. 나머지가 0이면 짝수 행이에요.",
+      "kind": "xlsx",
+      "xlsx": {
+        "file": "kp-t02-d.xlsx",
+        "tasks": [
+          "A4:G15 영역에서 행 번호가 짝수인 행에 채우기 색 ‘표준 색 - 연한 녹색’을 적용하시오.",
+          "MOD, ROW 함수를 사용한 수식 규칙 한 개로 만드시오."
+        ],
+        "checks": [
+          {
+            "t": "cf",
+            "label": "적용 범위 A4:G15",
+            "points": 4,
+            "range": "A4:G15"
+          },
+          {
+            "t": "cf",
+            "label": "수식 =MOD(ROW(),2)=0",
+            "points": 9,
+            "range": "A4:G15",
+            "formula": [
+              "MOD(ROW(),2)=0",
+              "ISEVEN(ROW())",
+              "MOD(ROW(),2)<>1"
+            ]
+          },
+          {
+            "t": "cf",
+            "label": "채우기 표준 색 연한 녹색",
+            "points": 7,
+            "range": "A4:G15",
+            "formula": [
+              "MOD(ROW(),2)=0",
+              "ISEVEN(ROW())",
+              "MOD(ROW(),2)<>1"
+            ],
+            "fill": "92D050"
+          }
+        ]
+      }
+    },
+    {
       "id": "kp-t02-b",
       "version": 1,
       "title": "두 조건을 함께 만족하는 행",

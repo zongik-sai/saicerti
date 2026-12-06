@@ -135,6 +135,153 @@
       }
     },
     {
+      "id": "kp-t07-c",
+      "version": 1,
+      "title": "구간으로 등급 찾기",
+      "statement": "‘계산작업’ 시트의 자격 시험 결과 표에서 등급을 구하십시오.",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "tests": [],
+      "solution": "H4: `=VLOOKUP(F4,$I$5:$J$8,2,TRUE)` → H15까지 채우기",
+      "steps": [],
+      "explain": "VLOOKUP의 마지막 인수가 TRUE(또는 생략)이면 찾는 값 이하 중 가장 큰 값을 찾아요. 그래서 등급표 첫 열은 오름차순이어야 해요.",
+      "kind": "xlsx",
+      "xlsx": {
+        "file": "kp-t07-c.xlsx",
+        "tasks": [
+          "등급[H4:H15]: 총점으로 [등급표](I5:J8)에서 등급을 찾아 표시하시오. 등급표의 총점은 그 점수 이상을 뜻합니다(예: 150 이상 170 미만은 B). (VLOOKUP 함수)"
+        ],
+        "checks": [
+          {
+            "t": "value",
+            "label": "등급",
+            "points": 12,
+            "range": "H4:H15",
+            "expected": [
+              "B",
+              "B",
+              "A",
+              "C",
+              "B",
+              "C",
+              "B",
+              "B",
+              "C",
+              "B",
+              "A",
+              "A"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "VLOOKUP 사용",
+            "points": 8,
+            "range": "H4:H15",
+            "funcs": [
+              "VLOOKUP"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "kp-t07-d",
+      "version": 1,
+      "title": "최댓값의 이름 찾기",
+      "statement": "‘계산작업’ 시트의 주문 내역에서 다음 값을 구하십시오.",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "tests": [],
+      "solution": "C4: `=VLOOKUP(B4,$H$5:$J$9,2,FALSE)` → C13까지\nD16: `=INDEX(I5:I9,MATCH(MAX(J5:J9),J5:J9,0))`\nD17: `=SUM(D4:D13)`, D18: `=COUNTIF(C4:C13,\"머그컵\")`",
+      "steps": [],
+      "explain": "MAX로 가장 큰 단가를 구하고, MATCH로 그 단가가 몇 번째인지 찾은 뒤, INDEX로 같은 위치의 상품명을 가져와요.",
+      "kind": "xlsx",
+      "xlsx": {
+        "file": "kp-t07-d.xlsx",
+        "tasks": [
+          "상품명[C4:C13]: 상품코드로 [상품표](H5:J9)에서 상품명을 찾아 표시하시오. (VLOOKUP 함수)",
+          "[상품표]에서 단가가 가장 비싼 상품의 상품명을 [D16] 셀에 표시하시오. (INDEX, MATCH, MAX 함수)",
+          "주문 수량 합계[D17]와 상품명이 머그컵인 주문 건수[D18]를 구하시오. (SUM, COUNTIF 함수)"
+        ],
+        "checks": [
+          {
+            "t": "value",
+            "label": "상품명",
+            "points": 5,
+            "range": "C4:C13",
+            "expected": [
+              "머그컵",
+              "텀블러",
+              "노트",
+              "에코백",
+              "키링",
+              "텀블러",
+              "머그컵",
+              "에코백",
+              "노트",
+              "키링"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "VLOOKUP 사용",
+            "points": 2,
+            "range": "C4:C13",
+            "funcs": [
+              "VLOOKUP"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "가장 비싼 상품",
+            "points": 5,
+            "range": "D16",
+            "expected": [
+              "텀블러"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "INDEX·MATCH·MAX 사용",
+            "points": 3,
+            "range": "D16",
+            "funcs": [
+              "INDEX",
+              "MATCH",
+              "MAX"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "수량 합계·머그컵 건수",
+            "points": 3,
+            "range": "D17:D18",
+            "expected": [
+              165,
+              2
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "COUNTIF 사용",
+            "points": 2,
+            "range": "D18",
+            "funcs": [
+              "COUNTIF"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "kp-t07-b",
       "version": 1,
       "title": "INDEX·MATCH와 구간 찾기",

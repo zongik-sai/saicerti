@@ -100,6 +100,60 @@
       }
     },
     {
+      "id": "kp-t12-c",
+      "version": 1,
+      "title": "꺾은선형 차트와 축 제목",
+      "statement": "‘기타작업’ 시트의 판매량 표로 다음 지시사항에 따라 차트를 만드십시오.",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "tests": [],
+      "solution": "A3:A9 선택 → Ctrl을 누른 채 C3:C9 선택 → 삽입 → 꺾은선형 → 표식이 있는 꺾은선형\n제목 입력 → 차트 요소(+) → 축 제목 → 기본 세로 → ‘판매량’",
+      "steps": [],
+      "explain": "떨어진 범위는 Ctrl을 누른 채 골라요. 꺾은선형은 시간에 따른 변화를 보기에 알맞아요.",
+      "kind": "xlsx",
+      "xlsx": {
+        "file": "kp-t12-c.xlsx",
+        "tasks": [
+          "월(A3:A9)과 부산(C3:C9) 데이터로 ‘표식이 있는 꺾은선형’ 차트를 만들어 F3 셀 근처에 놓으시오.",
+          "차트 제목은 ‘부산 월 판매량’, 세로 (값) 축 제목은 ‘판매량’으로 지정하시오."
+        ],
+        "checks": [
+          {
+            "t": "chart",
+            "label": "꺾은선형",
+            "points": 6,
+            "kind": "lineChart"
+          },
+          {
+            "t": "chart",
+            "label": "부산 계열 하나",
+            "points": 5,
+            "kind": "lineChart",
+            "series": 1,
+            "refs": [
+              "C4:C9"
+            ]
+          },
+          {
+            "t": "chart",
+            "label": "차트 제목",
+            "points": 5,
+            "title": "부산 월 판매량"
+          },
+          {
+            "t": "chart",
+            "label": "세로 축 제목",
+            "points": 4,
+            "axisTitle": "판매량"
+          }
+        ]
+      }
+    },
+    {
       "id": "kp-t12-b",
       "version": 1,
       "title": "혼합 차트와 보조 축",

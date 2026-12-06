@@ -577,6 +577,26 @@ def c_scenario(ctx, c):
     return True, ''
 
 
+def c_datatable(ctx, c):
+    """데이터 표(가상 분석): 결과 범위 ref에 t="dataTable" 수식이 있고 입력 셀(r1, 2차원이면 r2)이 맞는지"""
+    ws = ctx.ws(c)
+    sp = sheet_xml_path(ctx, ws.title)
+    x = strip_ns(ctx.xml(sp)) if sp else ''
+    want = c['range'].replace('$', '')
+    for m in re.finditer(r'<f [^>]*t="dataTable"[^>]*/?>', x):
+        tag = m.group(0)
+        ref = re.search(r'ref="([^"]+)"', tag)
+        if not ref or ref.group(1).replace('$', '') != want:
+            continue
+        for k in ('r1', 'r2'):
+            if k in c:
+                got = re.search(k + r'="([^"]+)"', tag)
+                if not got or got.group(1).replace('$', '') != c[k].replace('$', ''):
+                    return False, '데이터 표의 입력 셀이 달라요'
+        return True, ''
+    return False, f'{want}에 데이터 표가 없어요'
+
+
 def c_protect(ctx, c):
     ws = ctx.ws(c)
     if not ws.protection.sheet:
@@ -648,6 +668,7 @@ CHECKS = {
     'pivot': c_pivot,
     'macro': c_macro,
     'scenario': c_scenario,
+    'datatable': c_datatable,
     'protect': c_protect,
     'autofilter': c_autofilter,
     'colwidth': c_colwidth,

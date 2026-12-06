@@ -129,6 +129,117 @@
       }
     },
     {
+      "id": "kp-t05-c",
+      "version": 1,
+      "title": "상위 3명·조건 인원·최저 점수",
+      "statement": "‘계산작업’ 시트의 자격 시험 결과 표에서 다음 값을 함수로 구하십시오.",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "tests": [],
+      "solution": "G4: `=IF(RANK.EQ(F4,$F$4:$F$15)<=3,\"우수\",\"\")` → G15까지\nD18: `=COUNTIF(F4:F15,\">=160\")`\nD19: `=AVERAGEIFS(D4:D15,C4:C15,\"서울\")`\nD20: `=MIN(E4:E15)`",
+      "steps": [],
+      "explain": "COUNTIF의 조건에 비교 연산자를 쓸 때는 \">=160\"처럼 큰따옴표로 묶어요. AVERAGEIFS는 평균 범위를 먼저 쓰고 조건 범위·조건을 짝지어 써요.",
+      "kind": "xlsx",
+      "xlsx": {
+        "file": "kp-t05-c.xlsx",
+        "tasks": [
+          "결과[G4:G15]: 총점 순위가 3위 안이면 \"우수\", 아니면 빈칸으로 표시하시오. (IF, RANK.EQ 함수)",
+          "총점이 160 이상인 인원[D18]을 구하시오. (COUNTIF 함수)",
+          "서울 응시자의 필기 평균[D19]과 실기 최저 점수[D20]를 구하시오. (AVERAGEIFS, MIN 함수)"
+        ],
+        "checks": [
+          {
+            "t": "value",
+            "label": "결과",
+            "points": 5,
+            "range": "G4:G15",
+            "expected": [
+              "",
+              "",
+              "우수",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "우수",
+              "우수"
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "IF·RANK.EQ 사용",
+            "points": 3,
+            "range": "G4:G15",
+            "funcs": [
+              "IF",
+              "RANK.EQ"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "160 이상 인원",
+            "points": 3,
+            "range": "D18",
+            "expected": [
+              6
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "COUNTIF 사용",
+            "points": 2,
+            "range": "D18",
+            "funcs": [
+              "COUNTIF"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "서울 필기 평균",
+            "points": 3,
+            "range": "D19",
+            "expected": [
+              80.2
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "AVERAGEIFS 사용",
+            "points": 1,
+            "range": "D19",
+            "funcs": [
+              "AVERAGEIFS"
+            ]
+          },
+          {
+            "t": "value",
+            "label": "실기 최저 점수",
+            "points": 2,
+            "range": "D20",
+            "expected": [
+              61
+            ]
+          },
+          {
+            "t": "formula",
+            "label": "MIN 사용",
+            "points": 1,
+            "range": "D20",
+            "funcs": [
+              "MIN"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "kp-t05-b",
       "version": 1,
       "title": "추천 대상·2위 점수·중앙값",
