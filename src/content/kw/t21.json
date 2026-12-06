@@ -166,6 +166,70 @@
       "steps": [],
       "explain": "Me.Filter에 조건을 넣고 Me.FilterOn = True로 적용해요. 조건 안의 문자 값은 작은따옴표로 묶어요.",
       "level": 1
+    },
+    {
+      "id": "kw-t21-e",
+      "version": 1,
+      "title": "새 레코드로 이동",
+      "statement": "폼에서 **새 레코드로 이동**하는 매크로 함수는 무엇입니까?",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "solution": "",
+      "tests": [],
+      "choice": {
+        "options": [
+          "RunCode",
+          "GoToRecord",
+          "OpenForm",
+          "FindRecord"
+        ],
+        "why": [
+          "RunCode는 VBA 함수를 실행해요.",
+          "GoToRecord의 레코드 인수를 ‘새 레코드’로 지정해요(정답).",
+          "OpenForm은 폼을 열어요.",
+          "FindRecord는 조건에 맞는 레코드를 찾아요."
+        ],
+        "answer": 1
+      },
+      "steps": [],
+      "explain": "GoToRecord는 처음·마지막·다음·이전·새 레코드로 이동해요. VBA에서는 DoCmd.GoToRecord , , acNewRec 이에요.",
+      "level": 1
+    },
+    {
+      "id": "kw-t21-f",
+      "version": 1,
+      "title": "DoCmd.RunSQL",
+      "statement": "VBA에서 `UPDATE`·`DELETE` 같은 **실행 쿼리 SQL문을 바로 실행**하는 명령은 무엇입니까?",
+      "params": [],
+      "returns": [],
+      "funcName": "",
+      "argNames": [],
+      "examples": [],
+      "code": "",
+      "solution": "",
+      "tests": [],
+      "choice": {
+        "options": [
+          "DoCmd.OpenQuery",
+          "DoCmd.RunSQL",
+          "DoCmd.Close",
+          "Me.Requery"
+        ],
+        "why": [
+          "OpenQuery는 저장해 둔 쿼리를 이름으로 열어요.",
+          "SQL 문자열을 바로 실행해요(정답).",
+          "Close는 창을 닫아요.",
+          "Requery는 폼의 데이터를 다시 읽어요."
+        ],
+        "answer": 1
+      },
+      "steps": [],
+      "explain": "DoCmd.RunSQL \"UPDATE 주문 SET 할인율 = 0.1 WHERE 수량 >= 100\" 처럼 써요. 실행 후 폼에 반영하려면 Me.Requery를 함께 써요.",
+      "level": 1
     }
   ],
   "level": 1

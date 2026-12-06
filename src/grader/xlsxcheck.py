@@ -135,7 +135,10 @@ def c_array(ctx, c):
 
 
 def norm_fmt(s):
-    return re.sub(r'[\\"\s]', '', str(s or '')).lower().replace('[$-412]', '').replace('[$-ko-kr]', '')
+    """표시 형식 비교: 따옴표·역슬래시·공백, 지역 표시([$-ko-KR] 등), 엑셀 기본 날짜 형식 끝의 ;@ 는 무시"""
+    t = re.sub(r'\[\$-[^\]]*\]', '', str(s or ''))
+    t = re.sub(r'[\\"\s]', '', t).lower()
+    return t[:-2] if t.endswith(';@') else t
 
 
 def c_numfmt(ctx, c):

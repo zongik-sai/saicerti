@@ -115,7 +115,7 @@ export const COURSES: CourseMeta[] = [
     blurb: '컴퓨터 일반·스프레드시트 일반·데이터베이스 일반을 단원별 객관식으로 연습해요. 2급과 같은 단원은 2급 문제에 1급 깊이의 문제를 더했어요.',
     path: '/comp1',
     examMinutes: 60,
-    total: 135,
+    total: 145,
     style: 'exam',
     areas: KW_AREAS,
     level: 1,
