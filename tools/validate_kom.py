@@ -12,7 +12,7 @@ import re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 AREAS = {'kw': {'A1', 'A2', 'A3'}, 'kp': {'B1', 'B2', 'B3', 'B4', 'B5'}}
 KINDS = {'value', 'formula', 'array', 'numfmt', 'font', 'fill', 'align', 'merge', 'border', 'cf', 'dv', 'empty', 'sheet', 'name', 'formulaAny',
-         'outline', 'chart', 'pivot', 'macro', 'scenario', 'datatable', 'protect', 'autofilter', 'colwidth', 'rowheight', 'comment', 'hyperlink'}
+         'outline', 'chart', 'pivot', 'macro', 'scenario', 'datatable', 'page', 'cellprot', 'protect', 'autofilter', 'colwidth', 'rowheight', 'comment', 'hyperlink'}
 
 
 def check_file(v, path, seen, fill=False):

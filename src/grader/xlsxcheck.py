@@ -604,6 +604,48 @@ def c_datatable(ctx, c):
     return False, f'{want}에 데이터 표가 없어요'
 
 
+def c_page(ctx, c):
+    """페이지 설정: orientation(landscape·portrait), hcenter·vcenter(페이지 가운데 맞춤), gridLines, titles(반복할 행 3:3),
+    area(인쇄 영역), footer·header(가운데 등 구역 글자에 들어갈 코드 목록: &P 페이지 번호, &N 전체 페이지 수, &D 날짜, &F 파일 이름, &A 시트 이름)"""
+    ws = ctx.ws(c)
+    if 'orientation' in c and (ws.page_setup.orientation or 'portrait') != c['orientation']:
+        return False, '용지 방향이 달라요'
+    if c.get('hcenter') and not ws.print_options.horizontalCentered:
+        return False, '페이지 가운데 맞춤(가로)이 없어요'
+    if c.get('vcenter') and not ws.print_options.verticalCentered:
+        return False, '페이지 가운데 맞춤(세로)이 없어요'
+    if c.get('gridLines') and not ws.print_options.gridLines:
+        return False, '눈금선 인쇄가 없어요'
+    if 'titles' in c:
+        got = str(ws.print_title_rows or '').replace('$', '')
+        if got != c['titles'].replace('$', ''):
+            return False, '인쇄 제목(반복할 행)이 달라요'
+    if 'area' in c:
+        got = str(ws.print_area or '').split('!')[-1].replace('$', '').replace("'", '')
+        if got != c['area'].replace('$', ''):
+            return False, '인쇄 영역이 달라요'
+    for k, obj in (('footer', ws.oddFooter), ('header', ws.oddHeader)):
+        if k in c:
+            part = getattr(obj, c.get(k + 'At', 'center'))
+            txt = (part.text or '') if part is not None else ''
+            miss = [t for t in c[k] if t not in txt]
+            if miss:
+                return False, ('바닥글' if k == 'footer' else '머리글') + '이 달라요'
+    return True, ''
+
+
+def c_cellprot(ctx, c):
+    """셀 보호 속성: locked(잠금), hidden(수식 숨김)"""
+    ws = ctx.ws(c)
+    for x in cells(ws, c['range']):
+        pr = x.protection
+        if 'locked' in c and bool(pr.locked) != c['locked']:
+            return False, f"{addr(x)}의 [잠금]이 {'해제되어 있어요' if c['locked'] else '해제되어 있지 않아요'}"
+        if 'hidden' in c and bool(pr.hidden) != c['hidden']:
+            return False, f"{addr(x)}의 [숨김]이 달라요"
+    return True, ''
+
+
 def c_protect(ctx, c):
     ws = ctx.ws(c)
     if not ws.protection.sheet:
@@ -676,6 +718,8 @@ CHECKS = {
     'macro': c_macro,
     'scenario': c_scenario,
     'datatable': c_datatable,
+    'page': c_page,
+    'cellprot': c_cellprot,
     'protect': c_protect,
     'autofilter': c_autofilter,
     'colwidth': c_colwidth,
