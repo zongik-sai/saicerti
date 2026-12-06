@@ -240,7 +240,10 @@ export function MockXlsxPanel({ problem, submittedTimes, onSubmit, onNext }: { p
             ⬇ 모의고사 파일 받기 ({x.file})
           </a>
         </li>
-        <li>시트마다 지시사항대로 작업하고 저장해요(‘제한된 보기’면 [편집 사용]).</li>
+        <li>
+          시트마다 지시사항대로 작업하고 저장해요(‘제한된 보기’면 [편집 사용]).
+          {x.macro && <b> 매크로가 있으니 ‘Excel 매크로 사용 통합 문서(*.xlsm)’로 저장해요.</b>}
+        </li>
         <li>
           <label className={`btn primary${busy ? ' disabled' : ''}`}>
             {busy ? '확인하는 중…' : '📤 작업한 파일 올려 제출'}

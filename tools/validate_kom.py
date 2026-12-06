@@ -64,7 +64,7 @@ def check_kp_mock(v, path, seen):
 
 
 def check_file(v, path, seen, fill=False):
-    if re.search(r'[/\\]kp[/\\]mock[/\\]', path):
+    if re.search(r'[/\\]kp[/\\]mock1?[/\\]', path):
         return check_kp_mock(v, path, seen)
     if re.search(r'[/\\]mock[/\\]', path):
         return check_mock(v, path, seen)

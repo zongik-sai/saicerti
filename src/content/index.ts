@@ -185,6 +185,8 @@ const mockFileLoaders: Partial<Record<CourseId, Record<string, () => Promise<Moc
   kw1: import.meta.glob<MockFile>('./kw/mock/m*.json', { import: 'default' }),
   // 컴활 2급 실기: 한 파일(100점)을 올려 채점
   kp2: import.meta.glob<MockFile>('./kp/mock/m*.json', { import: 'default' }),
+  // 컴활 1급 실기(스프레드시트 실무): 한 파일(100점, 매크로가 있어 .xlsm)
+  kp1: import.meta.glob<MockFile>('./kp/mock1/m*.json', { import: 'default' }),
 };
 
 const advLoaders: Record<CourseId, Record<string, () => Promise<TypeFile>>> = {
